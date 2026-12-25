@@ -1,0 +1,1176 @@
+{
+  "version": "1.0.0",
+  "demoAccounts": [
+    {
+      "email": "demo.student1@reviewagent.app",
+      "password": "Demo1234",
+      "displayName": "Alex Chen"
+    },
+    {
+      "email": "demo.student2@reviewagent.app",
+      "password": "Demo1234",
+      "displayName": "Bella Wang"
+    },
+    {
+      "email": "demo.student3@reviewagent.app",
+      "password": "Demo1234",
+      "displayName": "Chris Li"
+    }
+  ],
+  "courses": [
+    {
+      "key": "database-systems",
+      "name": "Database Systems",
+      "credits": 3,
+      "color": "#3B82F6",
+      "material": {
+        "fileName": "demo-course-1.pdf",
+        "title": "Database Systems - Final Review Notes",
+        "pageCount": 6,
+        "pages": [
+          "1. Relational Model and SQL Joins\n\nThe relational model represents data as relations (tables) made of tuples (rows) and attributes (columns). A primary key uniquely identifies each tuple, while a foreign key references the primary key of another relation and enforces referential integrity. SQL joins combine rows from two relations: an INNER JOIN keeps only matching pairs, a LEFT JOIN keeps every row of the left relation and pads missing right-side columns with NULL, and a FULL OUTER JOIN keeps unmatched rows from both sides. Aggregate queries use GROUP BY to partition rows and HAVING to filter groups after aggregation, whereas WHERE filters rows before grouping. Subqueries can be scalar, correlated, or used with EXISTS and IN.",
+          "2. Normalization and Functional Dependencies\n\nA functional dependency X -> Y holds when every pair of tuples that agree on X must also agree on Y. Normalization removes redundancy and update anomalies by decomposing relations. First normal form (1NF) requires atomic attributes. Second normal form (2NF) removes partial dependencies on a composite key. Third normal form (3NF) removes transitive dependencies between non-key attributes. Boyce-Codd normal form (BCNF) requires that for every non-trivial dependency X -> Y, X is a superkey. A lossless-join decomposition guarantees that joining the pieces reconstructs the original relation, and dependency preservation keeps every functional dependency checkable on a single relation.",
+          "3. Transactions and ACID Properties\n\nA transaction is a sequence of operations executed as a single logical unit. ACID stands for Atomicity (all or nothing), Consistency (preserves database constraints), Isolation (concurrent transactions do not interfere), and Durability (committed changes survive crashes). Schedules interleave operations from concurrent transactions. A schedule is conflict serializable if its conflict graph is acyclic, which guarantees equivalence to some serial order. Two-phase locking (2PL) acquires all locks before releasing any; strict 2PL holds exclusive locks until commit, preventing cascading aborts and dirty reads.\n\nConcurrency control uses locks or timestamps to order conflicting operations. Two operations conflict when they belong to different transactions, access the same data item, and at least one of them is a write. A precedence edge Ti -> Tj is added when Ti conflicts with Tj and accesses the item first. If the conflict graph has a cycle the schedule is not conflict serializable. Basic 2PL can still allow dirty reads and cascading aborts because a transaction may release a lock before commit, while strict 2PL avoids this by holding exclusive locks until commit. Deadlocks happen when transactions form a wait cycle; systems handle them by prevention, detection, or timeout.",
+          "4. Indexing with B+ Trees and Query Optimization\n\nA B+ tree stores keys in internal nodes and all records in sorted leaf nodes linked for range scans, giving logarithmic search, insert, and delete time. Composite indexes follow a leftmost prefix rule, covering indexes answer a query from the index alone, and hash indexes support equality checks but not range queries. The query optimizer enumerates logical plans and estimates their cost using statistics such as cardinality and selectivity.\n\nCommon join algorithms are nested-loop join (good when one input is small or indexed), sort-merge join (good for large sorted inputs), and hash join (good for equi-joins on large unsorted inputs). Cost-based optimization estimates the cost of each candidate plan using table cardinalities, predicate selectivity (the fraction of rows satisfying a predicate), index height, and page costs, then chooses the cheapest plan. Sorting large inputs for sort-merge join is expensive unless the data is already ordered or an index provides the order.",
+          "5. Recovery and Write-Ahead Logging\n\nWrite-ahead logging (WAL) appends every change to a stable log before the corresponding data page is written to disk. The log record contains the transaction id, the old value (undo information), and the new value (redo information). ARIES recovery runs three phases: analysis identifies the dirty page table and active transactions, redo repeats history to reconstruct the state at the crash, and undo rolls back uncommitted transactions using compensation log records. Checkpoints bound the amount of log that must be scanned during recovery. A steal/no-force buffer policy requires both undo for uncommitted data and redo for committed data that was not yet flushed to disk.",
+          "6. Distributed Databases and the CAP Theorem\n\nThe CAP theorem states that a distributed data store cannot simultaneously guarantee Consistency, Availability, and Partition tolerance; when a network partition occurs a system must choose between consistency and availability. ACID transactions favor strong consistency, while BASE (Basically Available, Soft state, Eventual consistency) favors availability. Replication copies data across nodes; synchronous replication keeps replicas consistent at the cost of latency, whereas asynchronous replication risks stale reads. Two-phase commit (2PC) coordinates atomic commits across sites using a prepare phase and a commit phase, but blocks if the coordinator fails. Sharding partitions data by a key to scale writes horizontally."
+        ]
+      },
+      "topics": [
+        {
+          "name": "Relational Model and SQL Joins",
+          "summary": "Relations, keys, referential integrity, INNER/LEFT joins, GROUP BY and subqueries.",
+          "importance": 5,
+          "difficulty": 3,
+          "minutes": 40,
+          "sourcePage": 1,
+          "cards": [
+            {
+              "front": "What is a primary key?",
+              "back": "An attribute (or set of attributes) that uniquely identifies each tuple in a relation.",
+              "sourcePage": 1
+            },
+            {
+              "front": "What does a foreign key enforce?",
+              "back": "Referential integrity: its value must match a primary key in another relation (or be NULL).",
+              "sourcePage": 1
+            },
+            {
+              "front": "INNER JOIN vs LEFT JOIN?",
+              "back": "INNER JOIN returns only matching rows; LEFT JOIN returns all left rows and fills missing right columns with NULL.",
+              "sourcePage": 1
+            },
+            {
+              "front": "WHERE vs HAVING?",
+              "back": "WHERE filters rows before grouping; HAVING filters groups after GROUP BY aggregation.",
+              "sourcePage": 1
+            },
+            {
+              "front": "When is a correlated subquery evaluated?",
+              "back": "It references a column from the outer query and is conceptually re-evaluated for each outer row.",
+              "sourcePage": 1
+            }
+          ],
+          "questions": [
+            {
+              "question": "Which join keeps all rows from the left relation even without a match?",
+              "options": ["INNER JOIN", "LEFT JOIN", "CROSS JOIN", "SELF JOIN"],
+              "answerIndex": 1,
+              "explanation": "LEFT JOIN preserves every left-side row and uses NULL for unmatched right columns.",
+              "sourcePage": 1
+            },
+            {
+              "question": "What does a foreign key guarantee?",
+              "options": [
+                "Unique rows",
+                "Referential integrity",
+                "Atomic updates",
+                "Index-only scans"
+              ],
+              "answerIndex": 1,
+              "explanation": "A foreign key value must reference an existing primary key in another relation (or be NULL).",
+              "sourcePage": 1
+            },
+            {
+              "question": "Which clause filters groups after aggregation?",
+              "options": ["WHERE", "GROUP BY", "HAVING", "ORDER BY"],
+              "answerIndex": 2,
+              "explanation": "HAVING filters groups after GROUP BY, while WHERE filters rows before grouping.",
+              "sourcePage": 1
+            }
+          ]
+        },
+        {
+          "name": "Normalization and Functional Dependencies",
+          "summary": "Functional dependencies, 1NF to 3NF/BCNF, lossless-join and dependency preservation.",
+          "importance": 4,
+          "difficulty": 4,
+          "minutes": 45,
+          "sourcePage": 2,
+          "cards": [
+            {
+              "front": "Define a functional dependency X -> Y.",
+              "back": "Whenever two tuples agree on X they must also agree on Y.",
+              "sourcePage": 2
+            },
+            {
+              "front": "What does 1NF require?",
+              "back": "Every attribute value is atomic (no repeating groups).",
+              "sourcePage": 2
+            },
+            {
+              "front": "What does 2NF remove?",
+              "back": "Partial dependencies of non-key attributes on part of a composite key.",
+              "sourcePage": 2
+            },
+            {
+              "front": "What does 3NF remove?",
+              "back": "Transitive dependencies of non-key attributes on other non-key attributes.",
+              "sourcePage": 2
+            },
+            {
+              "front": "What is the BCNF condition?",
+              "back": "For every non-trivial dependency X -> Y, X must be a superkey.",
+              "sourcePage": 2
+            }
+          ],
+          "questions": [
+            {
+              "question": "A relation is in 2NF if it is in 1NF and has no ...",
+              "options": [
+                "transitive dependencies",
+                "partial dependencies on a composite key",
+                "foreign keys",
+                "atomic attributes"
+              ],
+              "answerIndex": 1,
+              "explanation": "2NF eliminates partial dependencies on part of a composite candidate key.",
+              "sourcePage": 2
+            },
+            {
+              "question": "Which normal form requires every non-trivial determinant to be a superkey?",
+              "options": ["1NF", "2NF", "3NF", "BCNF"],
+              "answerIndex": 3,
+              "explanation": "BCNF strengthens 3NF by requiring every non-trivial X -> Y to have X as a superkey.",
+              "sourcePage": 2
+            },
+            {
+              "question": "What does a lossless-join decomposition guarantee?",
+              "options": [
+                "No redundancy at all",
+                "Joining the pieces reconstructs the original relation",
+                "Every dependency stays in one table",
+                "Updates never cascade"
+              ],
+              "answerIndex": 1,
+              "explanation": "A lossless-join decomposition can be joined back to exactly the original relation without spurious tuples.",
+              "sourcePage": 2
+            }
+          ]
+        },
+        {
+          "name": "Transactions and ACID Properties",
+          "summary": "Atomicity, consistency, isolation, durability and serializable schedules.",
+          "importance": 5,
+          "difficulty": 2,
+          "minutes": 30,
+          "sourcePage": 3,
+          "cards": [
+            {
+              "front": "What does ACID stand for?",
+              "back": "Atomicity, Consistency, Isolation, Durability.",
+              "sourcePage": 3
+            },
+            {
+              "front": "What does Atomicity guarantee?",
+              "back": "A transaction executes completely or not at all.",
+              "sourcePage": 3
+            },
+            {
+              "front": "What does Durability guarantee?",
+              "back": "Committed changes survive system crashes.",
+              "sourcePage": 3
+            },
+            {
+              "front": "When is a schedule conflict serializable?",
+              "back": "When its conflict (precedence) graph is acyclic.",
+              "sourcePage": 3
+            },
+            {
+              "front": "What is strict 2PL?",
+              "back": "Two-phase locking that holds exclusive locks until commit, preventing dirty reads and cascading aborts.",
+              "sourcePage": 3
+            }
+          ],
+          "questions": [
+            {
+              "question": "Which ACID property ensures committed changes survive a crash?",
+              "options": ["Atomicity", "Consistency", "Isolation", "Durability"],
+              "answerIndex": 3,
+              "explanation": "Durability guarantees that once a transaction commits, its effects persist across failures.",
+              "sourcePage": 3
+            },
+            {
+              "question": "A schedule is conflict serializable when its conflict graph is ...",
+              "options": ["complete", "acyclic", "bipartite", "strongly connected"],
+              "answerIndex": 1,
+              "explanation": "An acyclic precedence graph means the schedule is equivalent to some serial order.",
+              "sourcePage": 3
+            },
+            {
+              "question": "Why does strict 2PL avoid cascading aborts?",
+              "options": [
+                "It releases all locks at once",
+                "It holds exclusive locks until commit",
+                "It uses timestamps",
+                "It uses write-ahead logging"
+              ],
+              "answerIndex": 1,
+              "explanation": "No transaction can read uncommitted data because exclusive locks are held until commit.",
+              "sourcePage": 3
+            }
+          ]
+        },
+        {
+          "name": "Concurrency Control and Two-Phase Locking",
+          "summary": "Conflicting operations, conflict graphs, basic 2PL, strict 2PL and deadlocks.",
+          "importance": 4,
+          "difficulty": 4,
+          "minutes": 40,
+          "sourcePage": 3,
+          "cards": [
+            {
+              "front": "When do two operations conflict?",
+              "back": "They belong to different transactions, access the same data item, and at least one is a write.",
+              "sourcePage": 3
+            },
+            {
+              "front": "What does a precedence edge Ti -> Tj mean?",
+              "back": "Ti and Tj conflict and Ti accesses the item first.",
+              "sourcePage": 3
+            },
+            {
+              "front": "What is two-phase locking (2PL)?",
+              "back": "A transaction acquires all locks before releasing any (growing then shrinking phase).",
+              "sourcePage": 3
+            },
+            {
+              "front": "What problem can basic 2PL still allow?",
+              "back": "Dirty reads and cascading aborts, because locks may be released before commit.",
+              "sourcePage": 3
+            },
+            {
+              "front": "What is a deadlock?",
+              "back": "A cycle of transactions each waiting for a lock held by another transaction.",
+              "sourcePage": 3
+            }
+          ],
+          "questions": [
+            {
+              "question": "Two operations conflict when they ...",
+              "options": [
+                "belong to the same transaction",
+                "access the same item and at least one is a write",
+                "access different items",
+                "are both reads"
+              ],
+              "answerIndex": 1,
+              "explanation": "Conflicts require different transactions, the same item, and at least one write operation.",
+              "sourcePage": 3
+            },
+            {
+              "question": "In 2PL, when are locks released?",
+              "options": [
+                "After each operation",
+                "Only after all locks have been acquired",
+                "After the first write",
+                "Before the growing phase"
+              ],
+              "answerIndex": 1,
+              "explanation": "2PL has a growing phase that acquires locks and a shrinking phase that releases them only afterwards.",
+              "sourcePage": 3
+            },
+            {
+              "question": "Which anomaly is prevented by strict 2PL but not by basic 2PL?",
+              "options": [
+                "Deadlocks",
+                "Dirty reads and cascading aborts",
+                "Lost updates only",
+                "Phantom reads only"
+              ],
+              "answerIndex": 1,
+              "explanation": "Strict 2PL holds exclusive locks until commit, so uncommitted data is never read.",
+              "sourcePage": 3
+            }
+          ]
+        },
+        {
+          "name": "Indexing with B+ Trees",
+          "summary": "B+ tree structure, linked leaves for range scans, composite and covering indexes, hash indexes.",
+          "importance": 4,
+          "difficulty": 3,
+          "minutes": 35,
+          "sourcePage": 4,
+          "cards": [
+            {
+              "front": "Where are records stored in a B+ tree?",
+              "back": "All records or record pointers live in sorted leaf nodes; internal nodes hold only routing keys.",
+              "sourcePage": 4
+            },
+            {
+              "front": "Why are B+ trees good for range queries?",
+              "back": "Leaf nodes are linked in key order, so a range scan follows leaf pointers sequentially.",
+              "sourcePage": 4
+            },
+            {
+              "front": "What is the leftmost prefix rule?",
+              "back": "A composite index on (a, b, c) can serve predicates on (a), (a, b), or (a, b, c).",
+              "sourcePage": 4
+            },
+            {
+              "front": "What is a covering index?",
+              "back": "An index containing every column the query needs, so the base table is not touched.",
+              "sourcePage": 4
+            },
+            {
+              "front": "What is the main limitation of a hash index?",
+              "back": "It supports equality lookups but not range or ORDER BY scans.",
+              "sourcePage": 4
+            }
+          ],
+          "questions": [
+            {
+              "question": "Where are actual data pointers stored in a B+ tree?",
+              "options": ["Root node", "Internal nodes", "Leaf nodes", "Hash buckets"],
+              "answerIndex": 2,
+              "explanation": "In a B+ tree all data pointers are in the leaf level and internal nodes are only for routing.",
+              "sourcePage": 4
+            },
+            {
+              "question": "An index on (a, b, c) can efficiently serve which predicate?",
+              "options": ["b = 5 alone", "c = 7 alone", "a = 1 AND b = 2", "b = 2 AND c = 3"],
+              "answerIndex": 2,
+              "explanation": "Composite indexes match a leftmost prefix, so (a, b) can be used but skipping a cannot.",
+              "sourcePage": 4
+            },
+            {
+              "question": "Which index type cannot answer range queries?",
+              "options": ["B+ tree", "Composite index", "Hash index", "Clustered index"],
+              "answerIndex": 2,
+              "explanation": "Hash indexes only support equality lookups, not ordered range scans.",
+              "sourcePage": 4
+            }
+          ]
+        },
+        {
+          "name": "Query Optimization and Join Algorithms",
+          "summary": "Cost-based optimization, selectivity, nested-loop, sort-merge and hash joins.",
+          "importance": 3,
+          "difficulty": 4,
+          "minutes": 35,
+          "sourcePage": 4,
+          "cards": [
+            {
+              "front": "What statistics does a cost-based optimizer use?",
+              "back": "Cardinality, selectivity, index height, and buffer/page costs.",
+              "sourcePage": 4
+            },
+            {
+              "front": "When is nested-loop join efficient?",
+              "back": "When the inner relation is small or has an index on the join key.",
+              "sourcePage": 4
+            },
+            {
+              "front": "When is sort-merge join efficient?",
+              "back": "When inputs are large and already sorted (or sorting cost is acceptable).",
+              "sourcePage": 4
+            },
+            {
+              "front": "When is hash join efficient?",
+              "back": "For large unsorted equi-joins; it builds a hash table on one input.",
+              "sourcePage": 4
+            },
+            {
+              "front": "What is predicate selectivity?",
+              "back": "The fraction of rows that satisfy a predicate.",
+              "sourcePage": 4
+            }
+          ],
+          "questions": [
+            {
+              "question": "Which join is best for large unsorted equi-joins?",
+              "options": ["Nested-loop join", "Hash join", "Cross join", "Self join"],
+              "answerIndex": 1,
+              "explanation": "Hash join builds a hash table on one input and probes it, giving linear cost for equi-joins.",
+              "sourcePage": 4
+            },
+            {
+              "question": "Selectivity of a predicate is ...",
+              "options": [
+                "the number of pages read",
+                "the fraction of rows satisfying the predicate",
+                "the cost of sorting",
+                "the number of indexes"
+              ],
+              "answerIndex": 1,
+              "explanation": "Selectivity expresses what fraction of tuples pass a predicate and drives cost estimates.",
+              "sourcePage": 4
+            },
+            {
+              "question": "Nested-loop join performs best when ...",
+              "options": [
+                "both inputs are huge and unsorted",
+                "the inner relation is small or indexed",
+                "there are no predicates",
+                "the join is a cross join"
+              ],
+              "answerIndex": 1,
+              "explanation": "A small or indexed inner relation keeps the nested-loop cost low.",
+              "sourcePage": 4
+            }
+          ]
+        },
+        {
+          "name": "Recovery and Write-Ahead Logging",
+          "summary": "WAL, ARIES analysis/redo/undo phases, checkpoints and steal/no-force buffer policies.",
+          "importance": 4,
+          "difficulty": 4,
+          "minutes": 40,
+          "sourcePage": 5,
+          "cards": [
+            {
+              "front": "What is write-ahead logging?",
+              "back": "Every change is written to the stable log before the corresponding data page is written to disk.",
+              "sourcePage": 5
+            },
+            {
+              "front": "What does a log record contain?",
+              "back": "The transaction id, the old value for undo, and the new value for redo.",
+              "sourcePage": 5
+            },
+            {
+              "front": "What are the three phases of ARIES recovery?",
+              "back": "Analysis, redo, and undo.",
+              "sourcePage": 5
+            },
+            {
+              "front": "What is the purpose of a checkpoint?",
+              "back": "It bounds how much log must be scanned during recovery.",
+              "sourcePage": 5
+            },
+            {
+              "front": "What does a steal/no-force buffer policy require?",
+              "back": "Undo for uncommitted pages and redo for committed pages that were not yet flushed.",
+              "sourcePage": 5
+            }
+          ],
+          "questions": [
+            {
+              "question": "Under write-ahead logging, when can a data page be written?",
+              "options": [
+                "Before the log record",
+                "After the log record is stable",
+                "Only at checkpoint",
+                "Only after commit"
+              ],
+              "answerIndex": 1,
+              "explanation": "WAL requires the log record to reach stable storage before its data page is written.",
+              "sourcePage": 5
+            },
+            {
+              "question": "Which ARIES phase repeats history?",
+              "options": ["Analysis", "Redo", "Undo", "Checkpoint"],
+              "answerIndex": 1,
+              "explanation": "The redo phase repeats history to reconstruct the state at the time of the crash.",
+              "sourcePage": 5
+            },
+            {
+              "question": "A steal/no-force buffer policy requires ...",
+              "options": ["redo only", "undo only", "both undo and redo", "neither undo nor redo"],
+              "answerIndex": 2,
+              "explanation": "Steal needs undo for uncommitted data and no-force needs redo for committed data not yet flushed.",
+              "sourcePage": 5
+            }
+          ]
+        },
+        {
+          "name": "Distributed Databases and CAP",
+          "summary": "CAP theorem, BASE, replication, two-phase commit and sharding.",
+          "importance": 3,
+          "difficulty": 3,
+          "minutes": 30,
+          "sourcePage": 6,
+          "cards": [
+            {
+              "front": "State the CAP theorem.",
+              "back": "During a network partition, a distributed store cannot guarantee both consistency and availability.",
+              "sourcePage": 6
+            },
+            {
+              "front": "What does BASE stand for?",
+              "back": "Basically Available, Soft state, Eventually consistent.",
+              "sourcePage": 6
+            },
+            {
+              "front": "Synchronous vs asynchronous replication?",
+              "back": "Synchronous waits for replicas (consistent, slower); asynchronous acknowledges early (faster, stale reads possible).",
+              "sourcePage": 6
+            },
+            {
+              "front": "What does two-phase commit (2PC) do?",
+              "back": "Coordinates atomic commit across sites using a prepare phase and a commit phase.",
+              "sourcePage": 6
+            },
+            {
+              "front": "What is the main weakness of 2PC?",
+              "back": "It blocks if the coordinator fails.",
+              "sourcePage": 6
+            }
+          ],
+          "questions": [
+            {
+              "question": "When a partition occurs, CAP forces a choice between ...",
+              "options": [
+                "latency and throughput",
+                "consistency and availability",
+                "durability and isolation",
+                "reads and writes"
+              ],
+              "answerIndex": 1,
+              "explanation": "With a partition present, the system must sacrifice either consistency or availability.",
+              "sourcePage": 6
+            },
+            {
+              "question": "BASE favors which property?",
+              "options": [
+                "Strong consistency",
+                "Availability and eventual consistency",
+                "Serializability",
+                "Two-phase locking"
+              ],
+              "answerIndex": 1,
+              "explanation": "BASE relaxes consistency to favor availability and eventual consistency.",
+              "sourcePage": 6
+            },
+            {
+              "question": "What is the main drawback of two-phase commit?",
+              "options": [
+                "It blocks when the coordinator fails",
+                "It cannot use logs",
+                "It only works on one node",
+                "It requires no coordinator"
+              ],
+              "answerIndex": 0,
+              "explanation": "Participants may block waiting for the coordinator if it crashes during the commit phase.",
+              "sourcePage": 6
+            }
+          ]
+        }
+      ],
+      "qa": [
+        {
+          "question": "What is the difference between 2NF and 3NF?",
+          "keywords": ["2nf", "3nf", "second normal form", "third normal form"],
+          "answer": "2NF removes partial dependencies on a composite key; 3NF additionally removes transitive dependencies where a non-key attribute determines another non-key attribute.",
+          "citations": [
+            {
+              "index": 1,
+              "page": 2,
+              "snippet": "Second normal form (2NF) removes partial dependencies on a composite key. Third normal form (3NF) removes transitive dependencies between non-key attributes."
+            }
+          ],
+          "confidence": 0.9
+        },
+        {
+          "question": "Explain the ACID properties.",
+          "keywords": ["acid", "atomicity", "durability", "isolation"],
+          "answer": "ACID stands for Atomicity (all or nothing), Consistency (preserves constraints), Isolation (concurrent transactions do not interfere), and Durability (committed changes survive crashes).",
+          "citations": [
+            {
+              "index": 1,
+              "page": 3,
+              "snippet": "ACID stands for Atomicity (all or nothing), Consistency (preserves database constraints), Isolation (concurrent transactions do not interfere), and Durability (committed changes survive crashes)."
+            }
+          ],
+          "confidence": 0.92
+        },
+        {
+          "question": "Why are B+ trees good for range queries?",
+          "keywords": ["b+ tree", "range queries", "leaf nodes"],
+          "answer": "In a B+ tree all records live in sorted leaf nodes that are linked in key order, so a range scan can follow leaf pointers sequentially and get logarithmic search time.",
+          "citations": [
+            {
+              "index": 1,
+              "page": 4,
+              "snippet": "A B+ tree stores keys in internal nodes and all records in sorted leaf nodes linked for range scans, giving logarithmic search, insert, and delete time."
+            }
+          ],
+          "confidence": 0.88
+        }
+      ]
+    },
+    {
+      "key": "operating-systems",
+      "name": "Operating Systems",
+      "credits": 3,
+      "color": "#8B5CF6",
+      "material": {
+        "fileName": "demo-course-2.pdf",
+        "title": "Operating Systems - Final Review Notes",
+        "pageCount": 6,
+        "pages": [
+          "1. Processes and Threads\n\nA process is a program in execution with its own address space, file descriptors, and program counter. A thread is a unit of execution within a process; threads in the same process share code, data, and open files, but each has its own stack, registers, and program counter. Context switching between threads is cheaper than between processes because the address space stays the same. Process creation uses fork/exec on Unix, while threads are created with pthread_create or language runtimes. Inter-process communication (IPC) options include pipes, message queues, shared memory, and sockets; shared memory is the fastest but requires explicit synchronization.",
+          "2. CPU Scheduling\n\nCPU scheduling selects which ready process or thread runs next. Scheduling goals include maximizing CPU utilization and throughput while minimizing waiting time, turnaround time, and response time. First-come first-served (FCFS) is simple but suffers from the convoy effect. Shortest job first (SJF) is optimal for average waiting time when burst lengths are known; shortest remaining time first (SRTF) is its preemptive version. Round robin (RR) gives each process a time quantum and provides fairness and good response time. Priority scheduling may starve low-priority tasks, which aging mitigates. Multilevel feedback queues approximate SJF by moving CPU-bound jobs to lower queues.",
+          "3. Synchronization and Deadlocks\n\nA race condition occurs when the outcome depends on the timing of unsynchronized access to shared data. Mutual exclusion is enforced with locks or semaphores. A binary semaphore is a mutex; a counting semaphore allows a bounded number of threads into a critical section. Monitor constructs combine a lock with condition variables. The four Coffman conditions for deadlock are mutual exclusion, hold and wait, no preemption, and circular wait. Deadlock handling strategies include prevention (break one condition), avoidance via the banker's algorithm, detection and recovery, and the ostrich approach. Priority inversion occurs when a high-priority task waits on a lock held by a low-priority task.",
+          "4. Memory Management, Paging and Virtual Memory\n\nRelocation binds logical addresses to physical frames at runtime. Paging divides memory into fixed-size pages and frames; a page table translates each virtual page number to a physical frame number, and the TLB caches recent translations. Internal fragmentation is the unused space in the last page of an allocation; segmentation suffers from external fragmentation. Demand paging loads pages only when referenced, producing a page fault if the page is not resident. The working set model tracks the pages a process recently touched.\n\nPage replacement policies include FIFO (can suffer Belady's anomaly), optimal (MIN), and least recently used (LRU), which approximates optimal. Thrashing occurs when the system spends most of its time paging. Belady's anomaly means adding more frames can increase the number of page faults under FIFO. Demand paging loads a page only when it is first referenced, and the working set tracks recent locality to decide how many frames a process needs.",
+          "5. File Systems, Disk Scheduling and I/O\n\nA file system maps file names to blocks via directories and inodes. Inode-based file systems store metadata and pointers to data blocks; larger files use indirect and double-indirect blocks. FAT uses a linked table and is simple but inefficient for random access. Disk scheduling chooses the next pending request to minimize seek and rotational latency: FCFS, shortest seek time first (SSTF), SCAN (elevator) and C-SCAN provide trade-offs between fairness and throughput.\n\nI/O management uses interrupts to notify the CPU when a device finishes, device drivers hide controller details, and DMA transfers blocks without CPU involvement. Buffering and caching reduce device access latency, and spooling queues requests for dedicated devices such as printers.",
+          "6. Virtualization and Containers\n\nVirtualization allows multiple operating systems to share one physical machine. A type-1 hypervisor such as Xen or VMware ESXi runs directly on hardware, while a type-2 hypervisor such as VirtualBox runs on top of a host OS. Hardware-assisted virtualization (Intel VT-x, AMD-V) accelerates trap-and-emulate. A container packages an application with its libraries and runs on the host kernel using namespaces for isolation and cgroups for resource limits. Containers start faster than virtual machines because they avoid booting a guest kernel. Challenges of virtualization include I/O overhead, memory overcommitment, and live migration."
+        ]
+      },
+      "topics": [
+        {
+          "name": "Processes and Threads",
+          "summary": "Process address space, thread sharing, context switching cost, fork/exec and IPC mechanisms.",
+          "importance": 5,
+          "difficulty": 2,
+          "minutes": 30,
+          "sourcePage": 1,
+          "cards": [
+            {
+              "front": "What do threads share within a process?",
+              "back": "Code, data, and open files; each thread still has its own stack, registers, and program counter.",
+              "sourcePage": 1
+            },
+            {
+              "front": "Why is thread context switching cheaper?",
+              "back": "Threads share the same address space, so page tables and TLB state do not need to change.",
+              "sourcePage": 1
+            },
+            {
+              "front": "Name three IPC mechanisms.",
+              "back": "Pipes, message queues, shared memory, and sockets.",
+              "sourcePage": 1
+            },
+            {
+              "front": "Which IPC mechanism is fastest?",
+              "back": "Shared memory, because it avoids kernel-mediated copies, but it needs explicit synchronization.",
+              "sourcePage": 1
+            },
+            {
+              "front": "What do fork and exec do?",
+              "back": "fork creates a child process; exec replaces the process image with a new program.",
+              "sourcePage": 1
+            }
+          ],
+          "questions": [
+            {
+              "question": "Which resource is NOT shared between threads of the same process?",
+              "options": ["Code segment", "Open files", "Stack", "Global variables"],
+              "answerIndex": 2,
+              "explanation": "Each thread has its own stack, registers, and program counter.",
+              "sourcePage": 1
+            },
+            {
+              "question": "Which IPC method is generally fastest?",
+              "options": ["Pipes", "Sockets", "Shared memory", "Message queues"],
+              "answerIndex": 2,
+              "explanation": "Shared memory avoids kernel copies but requires explicit synchronization.",
+              "sourcePage": 1
+            },
+            {
+              "question": "Why is thread context switching cheaper than process switching?",
+              "options": [
+                "Threads bypass the scheduler",
+                "Threads share the same address space",
+                "Threads cannot block",
+                "Threads have no registers"
+              ],
+              "answerIndex": 1,
+              "explanation": "Because the address space stays the same, the page tables and TLB do not need to be switched.",
+              "sourcePage": 1
+            }
+          ]
+        },
+        {
+          "name": "CPU Scheduling",
+          "summary": "FCFS, SJF/SRTF, round robin, priority and aging, convoy effect and multilevel feedback queues.",
+          "importance": 5,
+          "difficulty": 3,
+          "minutes": 40,
+          "sourcePage": 2,
+          "cards": [
+            {
+              "front": "What does SRTF stand for?",
+              "back": "Shortest Remaining Time First, the preemptive version of SJF.",
+              "sourcePage": 2
+            },
+            {
+              "front": "What is the convoy effect?",
+              "back": "Short FCFS jobs wait behind one long job, increasing average waiting time.",
+              "sourcePage": 2
+            },
+            {
+              "front": "When is SJF optimal?",
+              "back": "It minimizes average waiting time when burst times are known in advance.",
+              "sourcePage": 2
+            },
+            {
+              "front": "How does round robin work?",
+              "back": "Each process runs for a time quantum, then moves to the back of the ready queue.",
+              "sourcePage": 2
+            },
+            {
+              "front": "What is aging in priority scheduling?",
+              "back": "Gradually increasing the priority of waiting processes to prevent starvation.",
+              "sourcePage": 2
+            }
+          ],
+          "questions": [
+            {
+              "question": "Which algorithm minimizes average waiting time when burst lengths are known?",
+              "options": ["FCFS", "SJF", "Round robin", "Priority"],
+              "answerIndex": 1,
+              "explanation": "Shortest Job First is optimal for average waiting time when burst lengths are known.",
+              "sourcePage": 2
+            },
+            {
+              "question": "The convoy effect is associated with ...",
+              "options": ["Round robin", "FCFS", "SRTF", "Multilevel queues"],
+              "answerIndex": 1,
+              "explanation": "In FCFS a long job at the front delays many short jobs behind it.",
+              "sourcePage": 2
+            },
+            {
+              "question": "Which scheduling algorithm is preemptive?",
+              "options": ["FCFS", "SJF", "SRTF", "None of these"],
+              "answerIndex": 2,
+              "explanation": "SRTF preempts a running process when a shorter remaining job arrives.",
+              "sourcePage": 2
+            }
+          ]
+        },
+        {
+          "name": "Synchronization and Deadlocks",
+          "summary": "Race conditions, mutex/counting semaphores, Coffman conditions, banker's algorithm and priority inversion.",
+          "importance": 5,
+          "difficulty": 4,
+          "minutes": 50,
+          "sourcePage": 3,
+          "cards": [
+            {
+              "front": "What is a race condition?",
+              "back": "The outcome depends on the timing of unsynchronized access to shared data.",
+              "sourcePage": 3
+            },
+            {
+              "front": "Binary vs counting semaphore?",
+              "back": "A binary semaphore is a mutex (0/1); a counting semaphore permits up to N concurrent entrants.",
+              "sourcePage": 3
+            },
+            {
+              "front": "What are the four Coffman conditions?",
+              "back": "Mutual exclusion, hold and wait, no preemption, and circular wait.",
+              "sourcePage": 3
+            },
+            {
+              "front": "How does the banker's algorithm work?",
+              "back": "It grants a request only if the system remains in a safe state.",
+              "sourcePage": 3
+            },
+            {
+              "front": "What is priority inversion?",
+              "back": "A high-priority task waits on a lock held by a low-priority task that is preempted.",
+              "sourcePage": 3
+            }
+          ],
+          "questions": [
+            {
+              "question": "Which is NOT a Coffman condition for deadlock?",
+              "options": ["Mutual exclusion", "Hold and wait", "Preemption", "Circular wait"],
+              "answerIndex": 2,
+              "explanation": "The condition is NO preemption; allowing preemption would break deadlock.",
+              "sourcePage": 3
+            },
+            {
+              "question": "A counting semaphore initialized to 3 allows ...",
+              "options": [
+                "one thread at a time",
+                "up to three threads in the critical section",
+                "no threads",
+                "all threads forever"
+              ],
+              "answerIndex": 1,
+              "explanation": "A counting semaphore of value 3 permits at most three concurrent entrants.",
+              "sourcePage": 3
+            },
+            {
+              "question": "Which deadlock strategy uses a safe-state check?",
+              "options": [
+                "Prevention",
+                "Avoidance via the banker's algorithm",
+                "Detection and recovery",
+                "Ostrich approach"
+              ],
+              "answerIndex": 1,
+              "explanation": "The banker's algorithm grants a request only when the resulting state is safe.",
+              "sourcePage": 3
+            }
+          ]
+        },
+        {
+          "name": "Memory Management and Paging",
+          "summary": "Pages and frames, page tables, TLB, fragmentation, demand paging, working set and thrashing.",
+          "importance": 4,
+          "difficulty": 3,
+          "minutes": 35,
+          "sourcePage": 4,
+          "cards": [
+            {
+              "front": "What does the TLB cache?",
+              "back": "Recent virtual-page to physical-frame translations.",
+              "sourcePage": 4
+            },
+            {
+              "front": "Internal vs external fragmentation?",
+              "back": "Internal: unused space inside a fixed page; external: free holes between variable-size segments.",
+              "sourcePage": 4
+            },
+            {
+              "front": "What triggers a page fault?",
+              "back": "A reference to a virtual page that is not currently resident in physical memory.",
+              "sourcePage": 4
+            },
+            {
+              "front": "What is the working set?",
+              "back": "The set of pages a process recently referenced, used to model locality.",
+              "sourcePage": 4
+            },
+            {
+              "front": "What is thrashing?",
+              "back": "Excessive paging means the system spends most of its time swapping pages instead of executing.",
+              "sourcePage": 4
+            }
+          ],
+          "questions": [
+            {
+              "question": "Paging primarily suffers from which type of fragmentation?",
+              "options": ["Internal", "External", "Both equally", "None"],
+              "answerIndex": 0,
+              "explanation": "Fixed-size pages can leave unused space in the last page, which is internal fragmentation.",
+              "sourcePage": 4
+            },
+            {
+              "question": "What does the TLB cache?",
+              "options": [
+                "Disk blocks",
+                "Page table translations",
+                "Inode pointers",
+                "Scheduling priorities"
+              ],
+              "answerIndex": 1,
+              "explanation": "The TLB is a fast cache for virtual-to-physical page translations.",
+              "sourcePage": 4
+            },
+            {
+              "question": "Thrashing occurs when ...",
+              "options": [
+                "too few page faults happen",
+                "the system spends most of its time paging",
+                "the TLB is cleared",
+                "pages are too large"
+              ],
+              "answerIndex": 1,
+              "explanation": "Thrashing is when the system spends most of its time servicing page faults instead of executing.",
+              "sourcePage": 4
+            }
+          ]
+        },
+        {
+          "name": "Virtual Memory and Page Replacement",
+          "summary": "Demand paging, FIFO/Belady's anomaly, MIN, LRU and working set.",
+          "importance": 5,
+          "difficulty": 4,
+          "minutes": 45,
+          "sourcePage": 4,
+          "cards": [
+            {
+              "front": "Which page replacement policy can suffer Belady's anomaly?",
+              "back": "FIFO page replacement.",
+              "sourcePage": 4
+            },
+            {
+              "front": "What is the optimal (MIN) policy?",
+              "back": "Replace the page that will not be used for the longest future time; it is the theoretical benchmark.",
+              "sourcePage": 4
+            },
+            {
+              "front": "What does LRU replace?",
+              "back": "The least recently used page, approximating MIN with past access history.",
+              "sourcePage": 4
+            },
+            {
+              "front": "What is demand paging?",
+              "back": "Loading pages into memory only when they are first referenced.",
+              "sourcePage": 4
+            },
+            {
+              "front": "What is Belady's anomaly?",
+              "back": "Adding more page frames can increase the number of page faults, seen under FIFO.",
+              "sourcePage": 4
+            }
+          ],
+          "questions": [
+            {
+              "question": "Which replacement policy is the theoretical optimum?",
+              "options": ["FIFO", "LRU", "MIN (optimal)", "Clock"],
+              "answerIndex": 2,
+              "explanation": "MIN replaces the page whose next use is farthest in the future and is the theoretical benchmark.",
+              "sourcePage": 4
+            },
+            {
+              "question": "Belady's anomaly can occur with ...",
+              "options": ["LRU", "MIN", "FIFO", "Working set"],
+              "answerIndex": 2,
+              "explanation": "FIFO can exhibit more page faults when given more frames.",
+              "sourcePage": 4
+            },
+            {
+              "question": "Demand paging loads a page ...",
+              "options": [
+                "at process start",
+                "when first referenced",
+                "only at swap-in",
+                "after every context switch"
+              ],
+              "answerIndex": 1,
+              "explanation": "Demand paging loads pages lazily on first reference.",
+              "sourcePage": 4
+            }
+          ]
+        },
+        {
+          "name": "File Systems and Disk Scheduling",
+          "summary": "Inodes and indirect blocks, FAT, FCFS/SSTF/SCAN/C-SCAN disk scheduling.",
+          "importance": 4,
+          "difficulty": 3,
+          "minutes": 35,
+          "sourcePage": 5,
+          "cards": [
+            {
+              "front": "What is an inode?",
+              "back": "A per-file metadata structure storing file attributes and pointers to data blocks.",
+              "sourcePage": 5
+            },
+            {
+              "front": "How are large files addressed in inode file systems?",
+              "back": "Direct pointers plus single, double, and triple indirect blocks.",
+              "sourcePage": 5
+            },
+            {
+              "front": "Compare SSTF and SCAN.",
+              "back": "SSTF picks the nearest request (may starve far requests); SCAN sweeps in one direction like an elevator.",
+              "sourcePage": 5
+            },
+            {
+              "front": "What is C-SCAN?",
+              "back": "A circular SCAN that services requests in one direction and returns without servicing on the way back.",
+              "sourcePage": 5
+            },
+            {
+              "front": "What is the main weakness of FAT?",
+              "back": "Random access requires following a long linked FAT chain, which is slow.",
+              "sourcePage": 5
+            }
+          ],
+          "questions": [
+            {
+              "question": "Which disk scheduler can starve requests far from the current head position?",
+              "options": ["FCFS", "SSTF", "SCAN", "C-SCAN"],
+              "answerIndex": 1,
+              "explanation": "SSTF always picks the nearest request, so far requests may wait indefinitely.",
+              "sourcePage": 5
+            },
+            {
+              "question": "What does an inode store?",
+              "options": [
+                "File content only",
+                "File metadata and block pointers",
+                "The directory tree only",
+                "Disk seek times"
+              ],
+              "answerIndex": 1,
+              "explanation": "An inode stores metadata and pointers to the file's data blocks, not the file name.",
+              "sourcePage": 5
+            },
+            {
+              "question": "C-SCAN improves over SCAN by ...",
+              "options": [
+                "serving requests in both directions",
+                "giving more uniform wait times",
+                "ignoring rotational latency",
+                "eliminating seek time"
+              ],
+              "answerIndex": 1,
+              "explanation": "C-SCAN returns without servicing, which gives more uniform wait times than SCAN.",
+              "sourcePage": 5
+            }
+          ]
+        },
+        {
+          "name": "I/O Management and Interrupts",
+          "summary": "Interrupt-driven I/O, DMA, device drivers, buffering and spooling.",
+          "importance": 3,
+          "difficulty": 3,
+          "minutes": 30,
+          "sourcePage": 5,
+          "cards": [
+            {
+              "front": "How does interrupt-driven I/O notify the CPU?",
+              "back": "The device raises an interrupt when it finishes, and the CPU runs an interrupt handler.",
+              "sourcePage": 5
+            },
+            {
+              "front": "What is DMA?",
+              "back": "Direct Memory Access lets a device transfer blocks to memory without CPU involvement.",
+              "sourcePage": 5
+            },
+            {
+              "front": "What is the role of a device driver?",
+              "back": "It translates OS requests into device-specific controller commands.",
+              "sourcePage": 5
+            },
+            {
+              "front": "What is buffering?",
+              "back": "Temporarily storing data in memory to smooth speed mismatches between producer and consumer.",
+              "sourcePage": 5
+            },
+            {
+              "front": "What is spooling?",
+              "back": "Queueing requests for dedicated devices such as printers so processes do not wait.",
+              "sourcePage": 5
+            }
+          ],
+          "questions": [
+            {
+              "question": "Which technique transfers data to memory without CPU involvement per byte?",
+              "options": ["Polling", "DMA", "Interrupt", "Spooling"],
+              "answerIndex": 1,
+              "explanation": "DMA lets a device move blocks to memory directly, interrupting the CPU only when done.",
+              "sourcePage": 5
+            },
+            {
+              "question": "What does spooling do?",
+              "options": [
+                "Caches page tables",
+                "Queues requests for dedicated devices",
+                "Compresses files",
+                "Schedules CPU bursts"
+              ],
+              "answerIndex": 1,
+              "explanation": "Spooling queues requests for dedicated devices such as printers.",
+              "sourcePage": 5
+            },
+            {
+              "question": "Who translates OS requests into controller commands?",
+              "options": ["The scheduler", "The device driver", "The TLB", "The inode"],
+              "answerIndex": 1,
+              "explanation": "Device drivers hide controller details and issue device-specific commands.",
+              "sourcePage": 5
+            }
+          ]
+        },
+        {
+          "name": "Virtualization and Containers",
+          "summary": "Type-1/type-2 hypervisors, namespaces, cgroups and container startup advantages.",
+          "importance": 3,
+          "difficulty": 2,
+          "minutes": 25,
+          "sourcePage": 6,
+          "cards": [
+            {
+              "front": "Type-1 vs type-2 hypervisor?",
+              "back": "Type-1 runs directly on hardware; type-2 runs on top of a host OS.",
+              "sourcePage": 6
+            },
+            {
+              "front": "What do namespaces provide in containers?",
+              "back": "Isolation of process, network, mount, and other views for each container.",
+              "sourcePage": 6
+            },
+            {
+              "front": "What do cgroups do?",
+              "back": "Limit and account for CPU, memory, and I/O resources of a group of processes.",
+              "sourcePage": 6
+            },
+            {
+              "front": "Why do containers start faster than VMs?",
+              "back": "They share the host kernel and avoid booting a full guest OS.",
+              "sourcePage": 6
+            },
+            {
+              "front": "Name two virtualization challenges.",
+              "back": "I/O overhead, memory overcommitment, and live migration complexity.",
+              "sourcePage": 6
+            }
+          ],
+          "questions": [
+            {
+              "question": "A type-1 hypervisor runs ...",
+              "options": [
+                "on top of a host OS",
+                "directly on hardware",
+                "inside a container",
+                "as a user process"
+              ],
+              "answerIndex": 1,
+              "explanation": "Type-1 hypervisors such as Xen or ESXi run directly on hardware.",
+              "sourcePage": 6
+            },
+            {
+              "question": "Containers share which component with the host?",
+              "options": ["Guest kernel", "Host kernel", "Hypervisor", "Virtual BIOS"],
+              "answerIndex": 1,
+              "explanation": "Containers use the host kernel rather than booting their own guest kernel.",
+              "sourcePage": 6
+            },
+            {
+              "question": "Which mechanism limits container CPU and memory?",
+              "options": ["Namespaces", "cgroups", "Dockerfile", "OverlayFS"],
+              "answerIndex": 1,
+              "explanation": "cgroups limit and account for CPU, memory, and I/O usage of processes.",
+              "sourcePage": 6
+            }
+          ]
+        }
+      ],
+      "qa": [
+        {
+          "question": "What is the difference between a process and a thread?",
+          "keywords": ["process", "thread"],
+          "answer": "A process has its own address space, file descriptors, and program counter; threads run within a process and share code, data, and open files while keeping their own stacks, registers, and program counters.",
+          "citations": [
+            {
+              "index": 1,
+              "page": 1,
+              "snippet": "A process is a program in execution with its own address space, file descriptors, and program counter. A thread is a unit of execution within a process; threads in the same process share code, data, and open files, but each has its own stack, registers, and program counter."
+            }
+          ],
+          "confidence": 0.93
+        },
+        {
+          "question": "How does LRU page replacement work?",
+          "keywords": ["lru", "least recently used", "page replacement"],
+          "answer": "LRU replaces the page that has not been used for the longest time, using past access history to approximate the optimal MIN policy.",
+          "citations": [
+            {
+              "index": 1,
+              "page": 4,
+              "snippet": "Page replacement policies include FIFO (can suffer Belady's anomaly), optimal (MIN), and least recently used (LRU), which approximates optimal."
+            }
+          ],
+          "confidence": 0.88
+        }
+      ]
+    }
+  ]
+}
