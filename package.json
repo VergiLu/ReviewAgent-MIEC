@@ -1,0 +1,39 @@
+{
+  "name": "reviewagent-miec",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Finals Week Review Planner — CS385FZ course project",
+  "workspaces": [
+    "shared",
+    "server"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run typecheck --workspace @reviewagent/shared && npm run typecheck --workspace @reviewagent/server",
+    "test": "npm run test --workspace @reviewagent/server",
+    "build": "npm run build --workspace @reviewagent/server",
+    "dev:server": "npm run dev --workspace @reviewagent/server",
+    "start:server": "npm run start --workspace @reviewagent/server",
+    "prisma:generate": "prisma generate --schema server/prisma/schema.prisma",
+    "prisma:validate": "prisma validate --schema server/prisma/schema.prisma",
+    "prisma:migrate:dev": "prisma migrate dev --schema server/prisma/schema.prisma",
+    "prisma:migrate:deploy": "prisma migrate deploy --schema server/prisma/schema.prisma",
+    "seed:pdf": "python seed/scripts/generate_demo_pdfs.py"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@types/node": "^22.10.0",
+    "eslint": "^9.17.0",
+    "globals": "^15.14.0",
+    "prettier": "^3.4.2",
+    "prisma": "^6.0.0",
+    "typescript": "^5.7.0",
+    "typescript-eslint": "^8.19.0"
+  }
+}
