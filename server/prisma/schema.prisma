@@ -1,0 +1,365 @@
+// CS385FZ Finals Week Review Planner — Frozen Prisma Schema (Sprint 0 / Task 0.1)
+// Target runtime: Prisma 6.x + PostgreSQL (Neon)
+//
+// Contract Fixes Applied over Project Plan v1.0:
+// 1. Added `QuizQuestion` model and `QuizSubmission` model (transactional idempotency for quiz replanning).
+// 2. Re-linked `Attempt` to `QuizQuestion` + `QuizSubmission` (instead of `Card`).
+// 3. Added `Topic.mastery` (0.0-1.0) and `Topic.sourceType` (`AI_EXTRACTED` | `MANUAL` fallback).
+// 4. Added `User.dailyHours` (default 3.0) and `User.reminderTime` (default "09:00").
+// 5. Made `Material.pageCount` nullable (populated async by pdfjs-dist worker) and unified
+//    `MaterialStatus` & `JobStatus` enums (`PENDING | PROCESSING | READY | FAILED`).
+// 6. Added `LlmCache` for persistent (promptVersion + inputHash) response caching.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MaterialStatus {
+  PENDING
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum JobType {
+  PARSE_AND_EXTRACT
+  GENERATE_REVIEW
+  PARSE_PAST_PAPER
+}
+
+enum JobStatus {
+  PENDING
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum TopicSourceType {
+  AI_EXTRACTED
+  MANUAL
+}
+
+enum PlanItemType {
+  LEARN
+  REVIEW
+}
+
+enum PlanItemStatus {
+  PENDING
+  DONE
+  SKIPPED
+}
+
+enum ChatRole {
+  USER
+  ASSISTANT
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  displayName  String
+  dailyHours   Float    @default(3.0)
+  reminderTime String   @default("09:00")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  refreshTokens   RefreshToken[]
+  courses         Course[]
+  jobs            Job[]
+  quizSubmissions QuizSubmission[]
+  attempts        Attempt[]
+  chatMessages    ChatMessage[]
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  deviceId  String?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Course {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  examDate  DateTime @db.Date
+  credits   Float    @default(1.0)
+  color     String   @default("#3B82F6")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  materials    Material[]
+  jobs         Job[]
+  topics       Topic[]
+  planItems    PlanItem[]
+  pastPapers   PastPaper[]
+  chatMessages ChatMessage[]
+
+  @@index([userId, examDate])
+}
+
+model Material {
+  id        String         @id @default(cuid())
+  courseId  String
+  fileName  String
+  fileUrl   String
+  mimeType  String         @default("application/pdf")
+  fileSize  Int
+  pageCount Int?
+  status    MaterialStatus @default(PENDING)
+  version   Int            @default(1)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  course Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  chunks Chunk[]
+  jobs   Job[]
+  topics Topic[]
+
+  @@index([courseId])
+}
+
+model Job {
+  id         String    @id @default(cuid())
+  userId     String
+  courseId   String?
+  materialId String?
+  type       JobType
+  status     JobStatus @default(PENDING)
+  progress   Int       @default(0)
+  stage      String?
+  error      String?
+  errorCode  String?
+  attempts   Int       @default(0)
+  startedAt  DateTime?
+  finishedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course   Course?   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  material Material? @relation(fields: [materialId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([materialId])
+  @@index([status, createdAt])
+}
+
+model Chunk {
+  id         String   @id @default(cuid())
+  materialId String
+  /// Strictly 1-based page number extracted via pdfjs-dist
+  page       Int
+  chunkIndex Int
+  text       String
+  tokenCount Int
+  embedding  Float[]
+  createdAt  DateTime @default(now())
+
+  material Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+
+  @@unique([materialId, page, chunkIndex])
+  @@index([materialId, page])
+}
+
+model Topic {
+  id         String          @id @default(cuid())
+  courseId   String
+  materialId String?
+  name       String
+  summary    String
+  /// 1..5
+  importance Int
+  /// 1..5
+  difficulty Int
+  /// Estimated learning duration in minutes
+  minutes    Int
+  /// 1-based page number for AI_EXTRACTED topics; nullable for MANUAL fallback topics
+  sourcePage Int?
+  sourceType TopicSourceType @default(AI_EXTRACTED)
+  /// Normalized mastery score in [0.0, 1.0]
+  mastery    Float           @default(0.0)
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  course          Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  material        Material?        @relation(fields: [materialId], references: [id], onDelete: SetNull)
+  planItems       PlanItem[]
+  cards           Card[]
+  quizQuestions   QuizQuestion[]
+  quizSubmissions QuizSubmission[]
+  pastQuestions   PastQuestion[]
+
+  @@index([courseId])
+}
+
+model PlanItem {
+  id          String         @id @default(cuid())
+  courseId    String
+  topicId     String
+  /// Pure calendar date (YYYY-MM-DD in UTC)
+  date        DateTime       @db.Date
+  minutes     Int
+  type        PlanItemType
+  status      PlanItemStatus @default(PENDING)
+  completedAt DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  topic  Topic  @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, topicId, date, type])
+  @@index([courseId, date])
+}
+
+model Card {
+  id         String   @id @default(cuid())
+  topicId    String
+  front      String
+  back       String
+  /// Strictly 1-based source page within material.pageCount
+  sourcePage Int
+  orderIndex Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@index([topicId])
+}
+
+model QuizQuestion {
+  id          String   @id @default(cuid())
+  topicId     String
+  question    String
+  /// Multiple-choice options (4 choices in MVP)
+  options     String[]
+  /// 0-based index into `options`
+  answerIndex Int
+  explanation String
+  /// Strictly 1-based source page within material.pageCount
+  sourcePage  Int
+  orderIndex  Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  topic    Topic     @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  attempts Attempt[]
+
+  @@index([topicId])
+}
+
+model QuizSubmission {
+  id              String   @id @default(cuid())
+  userId          String
+  topicId         String
+  /// Client-generated idempotency key to prevent duplicate attempts & double replanning
+  idempotencyKey  String
+  correctCount    Int
+  totalCount      Int
+  /// Accuracy in [0.0, 1.0]
+  accuracy        Float
+  previousMastery Float
+  updatedMastery  Float
+  replanSummary   Json?
+  createdAt       DateTime @default(now())
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic    Topic     @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  attempts Attempt[]
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, topicId, createdAt])
+}
+
+model Attempt {
+  id            String   @id @default(cuid())
+  submissionId  String
+  questionId    String
+  userId        String
+  selectedIndex Int
+  correct       Boolean
+  createdAt     DateTime @default(now())
+
+  submission QuizSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  question   QuizQuestion   @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([submissionId, questionId])
+  @@index([userId, createdAt])
+}
+
+/// P2 / Backlog: Past exam papers (optional post-MVP)
+model PastPaper {
+  id        String   @id @default(cuid())
+  courseId  String
+  year      Int
+  fileUrl   String
+  createdAt DateTime @default(now())
+
+  course    Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  questions PastQuestion[]
+
+  @@index([courseId])
+}
+
+/// P2 / Backlog: Extracted past exam questions mapped to topics
+model PastQuestion {
+  id         String   @id @default(cuid())
+  paperId    String
+  topicId    String?
+  text       String
+  year       Int
+  sourcePage Int
+  createdAt  DateTime @default(now())
+
+  paper PastPaper @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  topic Topic?    @relation(fields: [topicId], references: [id], onDelete: SetNull)
+
+  @@index([paperId, topicId])
+}
+
+model ChatMessage {
+  id         String   @id @default(cuid())
+  courseId   String
+  userId     String
+  role       ChatRole
+  content    String
+  /// Citation array: [{ index, materialId, page, snippet }]
+  citations  Json?
+  confidence Float?
+  notFound   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([courseId, createdAt])
+}
+
+model LlmCache {
+  id            String    @id @default(cuid())
+  /// Format: `${promptVersion}:${sha256(normalizedInput)}`
+  cacheKey      String    @unique
+  promptVersion String
+  model         String
+  response      Json
+  createdAt     DateTime  @default(now())
+  expiresAt     DateTime?
+
+  @@index([promptVersion])
+}
