@@ -1,10 +1,5 @@
 import { z } from 'zod';
-import {
-  hexColorSchema,
-  idSchema,
-  isoDateSchema,
-  isoDateTimeSchema,
-} from './common';
+import { hexColorSchema, idSchema, isoDateSchema, isoDateTimeSchema } from './common';
 
 export const SCHEDULER_CONSTANTS = {
   DEFAULT_DAILY_HOURS: 3.0,
@@ -76,9 +71,7 @@ export const generatePlanResponseDataSchema = z.object({
   days: z.array(planDaySchema),
   warnings: z.array(z.string()),
 });
-export type GeneratePlanResponseData = z.infer<
-  typeof generatePlanResponseDataSchema
->;
+export type GeneratePlanResponseData = z.infer<typeof generatePlanResponseDataSchema>;
 
 export const todayPlanQuerySchema = z.object({
   date: isoDateSchema.optional(),

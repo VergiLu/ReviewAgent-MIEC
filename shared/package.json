@@ -1,0 +1,16 @@
+{
+  "name": "@review-agent/shared",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./contracts/index.ts",
+  "types": "./contracts/index.ts",
+  "exports": {
+    ".": "./contracts/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^3.24.2"
+  }
+}

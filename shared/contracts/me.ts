@@ -1,10 +1,5 @@
 import { z } from 'zod';
-import {
-  hexColorSchema,
-  idSchema,
-  isoDateSchema,
-  timeHHmmSchema,
-} from './common';
+import { hexColorSchema, idSchema, isoDateSchema, timeHHmmSchema } from './common';
 import { topicSourceTypeSchema } from './topics';
 
 /** Request body for `PATCH /api/v1/me/settings`. */
@@ -19,7 +14,7 @@ export const updateSettingsRequestSchema = z
       data.displayName !== undefined ||
       data.dailyHours !== undefined ||
       data.reminderTime !== undefined,
-    { message: 'At least one setting field must be provided' }
+    { message: 'At least one setting field must be provided' },
   );
 export type UpdateSettingsRequest = z.infer<typeof updateSettingsRequestSchema>;
 

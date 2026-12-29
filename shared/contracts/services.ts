@@ -1,10 +1,6 @@
 import type { PlanItemStatus, PlanItemType } from './plans';
 import type { Citation } from './qa';
-import type {
-  ReplanAction,
-  ReplanItemChange,
-  ReplanSummary,
-} from './review';
+import type { ReplanAction, ReplanItemChange, ReplanSummary } from './review';
 
 /**
  * Internal B <-> C service contracts frozen in Sprint 0.1 (sprint-0-contract.md §5).
@@ -205,11 +201,7 @@ export interface PageChunk {
 }
 
 export interface ChunkingContract {
-  chunkPages(
-    pages: ExtractedPage[],
-    materialId: string,
-    options?: ChunkingOptions,
-  ): PageChunk[];
+  chunkPages(pages: ExtractedPage[], materialId: string, options?: ChunkingOptions): PageChunk[];
 }
 
 export interface CitationCheckResult {
@@ -262,10 +254,7 @@ export interface LlmCompletionResult {
 export interface LlmProviderContract {
   readonly providerName: string;
   readonly defaultModel: string;
-  complete(
-    messages: LlmMessage[],
-    options?: LlmCompletionOptions,
-  ): Promise<LlmCompletionResult>;
+  complete(messages: LlmMessage[], options?: LlmCompletionOptions): Promise<LlmCompletionResult>;
   completeJson<T>(
     messages: LlmMessage[],
     validate: (raw: unknown) => T,

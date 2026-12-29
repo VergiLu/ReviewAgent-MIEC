@@ -1,9 +1,5 @@
 import { z } from 'zod';
-import {
-  idSchema,
-  isoDateTimeSchema,
-  positivePageSchema,
-} from './common';
+import { idSchema, isoDateTimeSchema, positivePageSchema } from './common';
 
 /** Origin of a course topic matching Prisma `TopicSourceType`. */
 export const topicSourceTypeSchema = z.enum(['AI_EXTRACTED', 'MANUAL']);
@@ -42,9 +38,7 @@ export const createManualTopicRequestSchema = z.object({
   minutes: z.number().int().min(10).max(240),
   sourcePage: positivePageSchema.nullable().optional(),
 });
-export type CreateManualTopicRequest = z.infer<
-  typeof createManualTopicRequestSchema
->;
+export type CreateManualTopicRequest = z.infer<typeof createManualTopicRequestSchema>;
 
 /** Optional request body for `POST /api/v1/courses/:id/topics/regenerate`. */
 export const regenerateTopicsRequestSchema = z
@@ -52,18 +46,14 @@ export const regenerateTopicsRequestSchema = z
     materialId: idSchema.optional(),
   })
   .optional();
-export type RegenerateTopicsRequest = z.infer<
-  typeof regenerateTopicsRequestSchema
->;
+export type RegenerateTopicsRequest = z.infer<typeof regenerateTopicsRequestSchema>;
 
 /** Response payload for `POST /api/v1/courses/:id/topics/regenerate` (HTTP 202). */
 export const regenerateTopicsResponseDataSchema = z.object({
   jobId: idSchema,
   status: z.literal('PENDING'),
 });
-export type RegenerateTopicsResponseData = z.infer<
-  typeof regenerateTopicsResponseDataSchema
->;
+export type RegenerateTopicsResponseData = z.infer<typeof regenerateTopicsResponseDataSchema>;
 
 /**
  * Single structured topic returned by the LLM extraction pipeline.
@@ -86,6 +76,4 @@ export type LlmExtractedTopic = z.infer<typeof llmExtractedTopicSchema>;
 export const llmTopicExtractionOutputSchema = z.object({
   topics: z.array(llmExtractedTopicSchema).min(1).max(20),
 });
-export type LlmTopicExtractionOutput = z.infer<
-  typeof llmTopicExtractionOutputSchema
->;
+export type LlmTopicExtractionOutput = z.infer<typeof llmTopicExtractionOutputSchema>;

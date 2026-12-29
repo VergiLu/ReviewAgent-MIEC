@@ -36,8 +36,5 @@ export const askCourseNotFoundDataSchema = z.object({
 });
 export type AskCourseNotFoundData = z.infer<typeof askCourseNotFoundDataSchema>;
 
-export const askCourseDataSchema = z.union([
-  askCourseHitDataSchema,
-  askCourseNotFoundDataSchema,
-]);
+export const askCourseDataSchema = z.union([askCourseHitDataSchema, askCourseNotFoundDataSchema]);
 export type AskCourseData = z.infer<typeof askCourseDataSchema>;

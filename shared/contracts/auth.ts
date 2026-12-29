@@ -1,17 +1,7 @@
 import { z } from 'zod';
-import {
-  idSchema,
-  isoDateTimeSchema,
-  strongPasswordSchema,
-  timeHHmmSchema,
-} from './common';
+import { idSchema, isoDateTimeSchema, strongPasswordSchema, timeHHmmSchema } from './common';
 
-const emailSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .email('Invalid email address')
-  .max(255);
+const emailSchema = z.string().trim().toLowerCase().email('Invalid email address').max(255);
 
 /** Request body for `POST /api/v1/auth/register`. */
 export const registerRequestSchema = z.object({

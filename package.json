@@ -1,0 +1,31 @@
+{
+  "name": "review-agent-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "shared",
+    "server",
+    "app"
+  ],
+  "scripts": {
+    "dev:server": "npm --workspace @review-agent/server run dev",
+    "dev:app": "npm --workspace @review-agent/app run start",
+    "typecheck": "npm --workspace @review-agent/shared run typecheck && npm --workspace @review-agent/server run typecheck && npm --workspace @review-agent/app run typecheck",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm --workspace @review-agent/server run test",
+    "prisma:validate": "npm --workspace @review-agent/server run prisma:validate",
+    "prisma:generate": "npm --workspace @review-agent/server run prisma:generate"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "eslint": "^9.22.0",
+    "eslint-config-prettier": "^10.1.1",
+    "globals": "^16.0.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.0"
+  }
+}

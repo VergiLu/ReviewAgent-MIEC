@@ -1,10 +1,5 @@
 import { z } from 'zod';
-import {
-  hexColorSchema,
-  idSchema,
-  isoDateSchema,
-  isoDateTimeSchema,
-} from './common';
+import { hexColorSchema, idSchema, isoDateSchema, isoDateTimeSchema } from './common';
 import { materialItemSchema } from './materials';
 import { topicItemSchema } from './topics';
 
@@ -31,7 +26,7 @@ export const updateCourseRequestSchema = z
       data.examDate !== undefined ||
       data.credits !== undefined ||
       data.color !== undefined,
-    { message: 'At least one course field must be provided' }
+    { message: 'At least one course field must be provided' },
   );
 export type UpdateCourseRequest = z.infer<typeof updateCourseRequestSchema>;
 

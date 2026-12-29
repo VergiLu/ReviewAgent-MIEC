@@ -1,9 +1,5 @@
 import { z } from 'zod';
-import {
-  idSchema,
-  isoDateTimeSchema,
-  positivePageSchema,
-} from './common';
+import { idSchema, isoDateTimeSchema, positivePageSchema } from './common';
 
 /** Upload constraints for course materials (PDF only, <= 20 MB). */
 export const UPLOAD_LIMITS = {
@@ -12,29 +8,15 @@ export const UPLOAD_LIMITS = {
 } as const;
 
 /** Unified processing lifecycle matching Prisma `MaterialStatus`. */
-export const materialStatusSchema = z.enum([
-  'PENDING',
-  'PROCESSING',
-  'READY',
-  'FAILED',
-]);
+export const materialStatusSchema = z.enum(['PENDING', 'PROCESSING', 'READY', 'FAILED']);
 export type MaterialStatus = z.infer<typeof materialStatusSchema>;
 
 /** Background job types matching Prisma `JobType`. */
-export const jobTypeSchema = z.enum([
-  'PARSE_AND_EXTRACT',
-  'GENERATE_REVIEW',
-  'PARSE_PAST_PAPER',
-]);
+export const jobTypeSchema = z.enum(['PARSE_AND_EXTRACT', 'GENERATE_REVIEW', 'PARSE_PAST_PAPER']);
 export type JobType = z.infer<typeof jobTypeSchema>;
 
 /** Unified background job lifecycle matching Prisma `JobStatus`. */
-export const jobStatusSchema = z.enum([
-  'PENDING',
-  'PROCESSING',
-  'READY',
-  'FAILED',
-]);
+export const jobStatusSchema = z.enum(['PENDING', 'PROCESSING', 'READY', 'FAILED']);
 export type JobStatus = z.infer<typeof jobStatusSchema>;
 
 /** Course material representation returned by material list and course detail endpoints. */
@@ -70,9 +52,7 @@ export const uploadMaterialResponseDataSchema = z.object({
   status: z.literal('PENDING'),
   pageCount: z.null(),
 });
-export type UploadMaterialResponseData = z.infer<
-  typeof uploadMaterialResponseDataSchema
->;
+export type UploadMaterialResponseData = z.infer<typeof uploadMaterialResponseDataSchema>;
 
 /**
  * Response payload for `GET /api/v1/jobs/:id`.

@@ -84,16 +84,13 @@ export const submitQuizAttemptRequestSchema = z
   })
   .refine(
     (value) =>
-      new Set(value.answers.map((answer) => answer.questionId)).size ===
-      value.answers.length,
+      new Set(value.answers.map((answer) => answer.questionId)).size === value.answers.length,
     {
       message: 'answers must not contain duplicate questionId entries',
       path: ['answers'],
     },
   );
-export type SubmitQuizAttemptRequest = z.infer<
-  typeof submitQuizAttemptRequestSchema
->;
+export type SubmitQuizAttemptRequest = z.infer<typeof submitQuizAttemptRequestSchema>;
 
 export const quizQuestionResultSchema = z.object({
   questionId: idSchema,
@@ -105,11 +102,7 @@ export const quizQuestionResultSchema = z.object({
 });
 export type QuizQuestionResult = z.infer<typeof quizQuestionResultSchema>;
 
-export const replanActionSchema = z.enum([
-  'ADD_REVIEW',
-  'REDUCE_REVIEW',
-  'KEEP',
-]);
+export const replanActionSchema = z.enum(['ADD_REVIEW', 'REDUCE_REVIEW', 'KEEP']);
 export type ReplanAction = z.infer<typeof replanActionSchema>;
 
 export const replanItemChangeSchema = z.enum(['CREATED', 'UPDATED', 'DELETED']);
@@ -148,6 +141,4 @@ export const submitQuizAttemptResponseDataSchema = z.object({
   results: z.array(quizQuestionResultSchema).min(1),
   replan: replanSummarySchema,
 });
-export type SubmitQuizAttemptResponseData = z.infer<
-  typeof submitQuizAttemptResponseDataSchema
->;
+export type SubmitQuizAttemptResponseData = z.infer<typeof submitQuizAttemptResponseDataSchema>;
