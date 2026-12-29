@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "Finals Week Review Planner",
+    "slug": "review-agent-miec",
+    "scheme": "reviewagent",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": ["expo-router"],
+    "ios": {
+      "supportsTablet": false
+    },
+    "android": {},
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
