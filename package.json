@@ -17,7 +17,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspace @review-agent/shared && npm run typecheck --workspace @review-agent/server && npm run typecheck --workspace @review-agent/app",
-    "test": "npm run test --workspace @review-agent/server",
+    "test": "npm run test --workspace @review-agent/server && npm run test --workspace @review-agent/app",
     "build": "npm run build --workspace @review-agent/server",
     "dev:server": "npm run dev --workspace @review-agent/server",
     "start:server": "npm run start --workspace @review-agent/server",

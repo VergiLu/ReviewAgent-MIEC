@@ -9,6 +9,7 @@ const LINT_TARGET_FILES = [
   'server/tests/**/*.ts',
   'app/app/**/*.{ts,tsx}',
   'app/src/**/*.{ts,tsx}',
+  'app/tests/**/*.ts',
 ];
 
 export default tseslint.config(
