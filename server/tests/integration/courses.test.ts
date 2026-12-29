@@ -134,6 +134,33 @@ describeDb('course CRUD, ownership and the content pipeline', () => {
     expect(result.body.data.name).toBe(c.name);
   });
 
+  it('keeps both outlines and their source materials distinct in a single course', async () => {
+    const course = await create('Database Systems');
+    const target = base + '/' + course.id;
+    const sources = [
+      ['demo-course-1.pdf', 'Relational Model and SQL Joins'],
+      ['demo-course-2.pdf', 'Processes and Threads'],
+    ] as const;
+    for (const [filename] of sources) {
+      await request(api.app)
+        .post(target + '/materials')
+        .set('Authorization', header())
+        .attach('file', path.join(__dirname, '../../../seed/', filename))
+        .expect(201);
+    }
+    await api.worker.whenIdle();
+    const response = await request(api.app).get(target).set('Authorization', header()).expect(200);
+    const detail = courseDetailDataSchema.parse(response.body.data);
+    expect(detail).toMatchObject({ materialCount: 2, topicCount: 16 });
+    for (const [filename, topicName] of sources) {
+      const material = detail.materials.find((m) => m.fileName === filename);
+      expect(material).toMatchObject({ status: 'READY', pageCount: 6 });
+      const topics = detail.topics.filter((topic) => topic.materialId === material?.id);
+      expect(topics).toHaveLength(8);
+      expect(topics.map((topic) => topic.name)).toContain(topicName);
+    }
+  });
+
   it.each(['Database Systems', 'Operating Systems'])(
     'exposes 8 sourced topics for %s, then cascades deletion to jobs, files and plans',
     async (name) => {

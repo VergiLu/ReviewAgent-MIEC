@@ -221,13 +221,13 @@ export function detectFixtureCourseFromMessages(
 ): FixtureCourse {
   const haystack = normalize(messages.map((message) => message.content).join('\n'));
 
+  // Match the material before the parent course, as in resolveFixtureCourse.
+  // One course can contain both demo PDFs.
   return (
-    fixtures.courses.find((course) => {
-      const name = normalize(course.name);
-      const key = normalize(course.key);
-      const fileName = normalize(course.material.fileName);
-      return haystack.includes(name) || haystack.includes(key) || haystack.includes(fileName);
-    }) ?? fixtures.courses[0]
+    fixtures.courses.find((course) => haystack.includes(normalize(course.material.fileName))) ??
+    fixtures.courses.find((course) => haystack.includes(normalize(course.key))) ??
+    fixtures.courses.find((course) => haystack.includes(normalize(course.name))) ??
+    fixtures.courses[0]
   );
 }
 

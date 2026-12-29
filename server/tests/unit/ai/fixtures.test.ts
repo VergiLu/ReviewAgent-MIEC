@@ -51,4 +51,11 @@ describe('DEMO_MODE fixtures', () => {
     ]);
     expect(course.key).toBe('operating-systems');
   });
+
+  it('prefers the uploaded PDF to an unrelated course title in the same prompt', () => {
+    const course = detectFixtureCourseFromMessages(fixtures, [
+      { content: 'Course: Database Systems\nFile: demo-course-2.pdf' },
+    ]);
+    expect(course.key).toBe('operating-systems');
+  });
 });
