@@ -68,7 +68,7 @@ npm run lint && npm run typecheck && npm test && npm run build
 - **`DEMO_MODE=true`**：离线演示模式。主题抽取 / 摘要卡 / Quiz / 答疑全部读取 `seed/fixtures.json`（2 门演示课程 × 8 个主题，每主题 5 张卡 + 3 题 Quiz，含预置答疑与 3 个演示账号），无需任何外部 API Key；Embedding 使用确定性本地向量（`server/src/ai/embedding/demo.ts`），保证离线检索也可运行。
 - **演示课件**：`seed/demo-course-1.pdf`（Database Systems）与 `seed/demo-course-2.pdf`（Operating Systems）各 6 页文本型 PDF，页码与 fixtures 中 `sourcePage` 严格对齐；修改 fixtures 后可执行 `npm run seed:pdf` 重新生成。
 - **AI Provider 抽象**：`LLM_*`（Chat）与 `EMBEDDING_*`（Embedding）完全独立配置（`server/src/config/env.ts`、`server/src/ai/`）；`EMBEDDING_API_KEY` 缺省时回退 `LLM_API_KEY`。
-- **CI**：`.github/workflows/ci.yml` 在 PR 上运行 `lint` / `typecheck` / `test` / `build`，并附带 PostgreSQL 16 service 供后续集成测试使用。
+- **CI**：`.github/workflows/ci.yml` 在 PR 上运行 `lint` / `typecheck` / `test` / `build`，并附带 PostgreSQL 16 service，自动执行 `prisma migrate deploy` 与数据库集成测试。
 
 ---
 
@@ -76,4 +76,6 @@ npm run lint && npm run typecheck && npm test && npm run build
 
 - **Sprint 0.1（契约冻结）**：已完成并冻结 5 项设计缺口修正、`server/prisma/schema.prisma` 与 `shared/contracts/` 全量前后端共享契约。
 - **Sprint 0.2–0.3（行走骨架与工程底座）**：已初始化 npm workspaces 与 `server/` Express/TS 行走骨架（统一 `{ data, error, meta }` 响应信封、`GET /api/v1/health`、环境变量校验、Jest + Supertest 单测）；已配置 `.env.example`、GitHub Actions CI、`DEMO_MODE` fixtures 底座（`seed/fixtures.json` + 2 份演示 PDF）与 LLM/Embedding Provider 抽象。
-- **下一步**：在前端补齐 `app/` Expo Router 骨架与 Design Token；接入 Neon PostgreSQL 连接串并执行首轮 `prisma migrate`（成员 B/C），随后进入 Sprint 1（认证与课程管理）。
+- **Sprint 1–2（成员 C 部分）**：完成文档解析与主题内容管线——`GET/POST /api/v1/courses/:id/materials`（仅 PDF、≤ 20 MB，异步返回 `PENDING + jobId`）、进程内顺序 Job Worker（启动时复位崩溃残留的 `PROCESSING` 任务）、`GET /api/v1/jobs/:id` 与 `POST /api/v1/jobs/:id/retry`；`pdfjs-dist` 1-based 逐页提取、500–800 token 分块（100 token overlap）与引用越界守门员；LLM 主题抽取（8–12 个主题，JSON schema 失败重试一次，仍失败回退标题规则切分）、手动主题兜底 `POST /api/v1/courses/:id/topics`、重新抽取 `POST /api/v1/courses/:id/topics/regenerate` 与 `DEMO_MODE` 占位主题；屏幕 3（课程详情）与屏幕 4（上传资料 + Job 轮询 + 失败重试 + 手动主题弹层）已按 A 的 Design Token / 组件 / i18n 落地于 `app/src/screens/` 与 `app/app/course/`。
+- **测试**：单元测试覆盖分块、PDF 1-based 提取、引用校验、主题抽取与回退、JWT 鉴权；集成测试（设置 `RUN_INTEGRATION_TESTS=1` 且提供 `DATABASE_URL` 时运行）覆盖上传 → 解析 → 8 主题 → 手动主题 → 重新抽取、非法/超大/损坏 PDF、401/403/404 与重试状态规则（共 13 suites / 53 tests）。
+- **依赖说明**：屏幕 3/4 暂由 `app/src/api/contentClient.ts`（fetch + FormData + Job 轮询；通过 `configureContentApi` 注入 Token）支撑，待成员 B 的 `apiClient` / TanStack Query 与 Expo `app/` 骨架合并后切换，并在 app 依赖中加入 `expo-document-picker`；`GET /courses/:id` 与计划生成接口由成员 B 实现。
