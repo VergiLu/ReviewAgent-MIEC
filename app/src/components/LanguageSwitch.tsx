@@ -1,4 +1,3 @@
-import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Chip } from './Chip';
 import { useI18n } from '../i18n';

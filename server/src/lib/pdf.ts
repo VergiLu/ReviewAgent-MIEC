@@ -1,4 +1,4 @@
-import type { ExtractedPage, PdfExtractionContract } from '@reviewagent/shared';
+import type { ExtractedPage, PdfExtractionContract } from '@review-agent/shared';
 import type {
   PdfJsLoadingTask,
   PdfJsTextContent,

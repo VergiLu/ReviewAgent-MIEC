@@ -1,4 +1,4 @@
-import type { Citation } from '@reviewagent/shared';
+import type { Citation } from '@review-agent/shared';
 import { extractCitationIndices, verifyCitations } from '../../../src/lib/citations';
 
 const validCitations: Citation[] = [

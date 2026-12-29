@@ -9,5 +9,5 @@ export default defineConfig({
   clean: true,
   sourcemap: true,
   // Workspace package exports TypeScript sources; bundle it into the server build.
-  noExternal: ['@reviewagent/shared'],
+  noExternal: ['@review-agent/shared'],
 });

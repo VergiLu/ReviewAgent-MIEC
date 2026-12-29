@@ -17,8 +17,7 @@ import type {
   TopicItem,
   UploadMaterialResponseData,
 } from '../../../shared/contracts';
-
-const DEFAULT_API_BASE_URL = 'http://localhost:4000/api/v1';
+import { API_BASE_URL } from '../config/env';
 
 interface SchemaLike<T> {
   safeParse(input: unknown): { success: true; data: T } | { success: false };
@@ -62,23 +61,15 @@ interface ContentClientConfig {
   getAccessToken: () => Promise<string | null> | string | null;
 }
 
-function resolveBaseUrl(): string {
-  const raw = process.env.EXPO_PUBLIC_API_URL?.trim();
-  if (!raw) {
-    return DEFAULT_API_BASE_URL;
-  }
-  return raw.replace(/\/+$/, '') || DEFAULT_API_BASE_URL;
-}
-
 /**
- * Default configuration reads `EXPO_PUBLIC_API_URL` (falling back to the local server on
- * port 4000). Member B's root layout should call
+ * Uses the shared `API_BASE_URL` from `app/src/config/env.ts` (default port 4000).
+ * Member B's root layout should call
  * `configureContentApi({ getAccessToken: () => apiClient.getAccessToken() })` once the
  * shared `apiClient` + SecureStore token store lands (Sprint 1.2); screens can then keep
  * using this client or be switched to TanStack Query hooks without UI changes.
  */
 let config: ContentClientConfig = {
-  baseUrl: resolveBaseUrl(),
+  baseUrl: API_BASE_URL,
   getAccessToken: () => null,
 };
 

@@ -3,7 +3,7 @@ import type {
   LlmCompletionResult,
   LlmMessage,
   LlmProviderContract,
-} from '@reviewagent/shared';
+} from '@review-agent/shared';
 import { LlmRequestError, LlmSchemaValidationError } from '../errors';
 import { parseJsonContent } from '../json';
 

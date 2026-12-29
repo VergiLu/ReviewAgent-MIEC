@@ -1,5 +1,5 @@
 {
-  "name": "@reviewagent/shared",
+  "name": "@review-agent/shared",
   "version": "0.1.0",
   "private": true,
   "description": "Shared TypeScript types and Zod contracts for ReviewAgent-MIEC",

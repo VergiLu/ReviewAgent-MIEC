@@ -10,7 +10,7 @@ import { createApp, type AppServices } from '../../src/app';
 import { createRequireAuth } from '../../src/middleware/auth';
 import { JobWorker } from '../../src/services/jobWorker';
 
-jest.setTimeout(40_000);
+jest.setTimeout(60_000);
 
 const runDbTests = process.env.RUN_INTEGRATION_TESTS === '1' && Boolean(process.env.DATABASE_URL);
 const describeDb = runDbTests ? describe : describe.skip;

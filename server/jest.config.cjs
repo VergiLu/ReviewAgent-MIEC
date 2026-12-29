@@ -7,8 +7,8 @@ module.exports = {
     '^.+\\.ts$': ['ts-jest', { tsconfig: '<rootDir>/tsconfig.test.json' }],
   },
   moduleNameMapper: {
-    '^@reviewagent/shared$': '<rootDir>/../shared/contracts/index.ts',
-    '^@reviewagent/shared/(.*)$': '<rootDir>/../shared/$1',
+    '^@review-agent/shared$': '<rootDir>/../shared/contracts/index.ts',
+    '^@review-agent/shared/(.*)$': '<rootDir>/../shared/$1',
   },
   clearMocks: true,
 };

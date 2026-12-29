@@ -1,4 +1,4 @@
-import type { EmbeddingProviderContract } from '@reviewagent/shared';
+import type { EmbeddingProviderContract } from '@review-agent/shared';
 import { LlmUnavailableError } from '../errors';
 import { createDemoEmbeddingProvider } from './demo';
 import { createOpenAiCompatibleEmbeddingProvider } from './openaiCompatible';

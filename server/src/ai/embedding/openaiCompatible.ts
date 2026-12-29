@@ -1,4 +1,4 @@
-import type { EmbeddingProviderContract, EmbeddingResult } from '@reviewagent/shared';
+import type { EmbeddingProviderContract, EmbeddingResult } from '@review-agent/shared';
 import { LlmRequestError } from '../errors';
 
 export interface OpenAiCompatibleEmbeddingConfig {

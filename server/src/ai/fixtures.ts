@@ -7,7 +7,7 @@ import {
   llmQuizQuestionItemSchema,
   positivePageSchema,
   strongPasswordSchema,
-} from '@reviewagent/shared';
+} from '@review-agent/shared';
 
 /**
  * DEMO_MODE fixtures loader & validator (Sprint 0 / Task 0.3).

@@ -1,4 +1,4 @@
-import type { ExtractedPage, LlmProviderContract } from '@reviewagent/shared';
+import type { ExtractedPage, LlmProviderContract } from '@review-agent/shared';
 import { LlmRequestError, LlmSchemaValidationError } from '../../../src/ai/errors';
 import { loadDemoFixtures } from '../../../src/ai/fixtures';
 import { createDemoLlmProvider } from '../../../src/ai/llm/demo';

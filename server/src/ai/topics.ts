@@ -3,8 +3,8 @@ import type {
   LlmExtractedTopic,
   LlmMessage,
   LlmProviderContract,
-} from '@reviewagent/shared';
-import { llmTopicExtractionOutputSchema } from '@reviewagent/shared';
+} from '@review-agent/shared';
+import { llmTopicExtractionOutputSchema } from '@review-agent/shared';
 import { DemoFixtureMissingError, LlmSchemaValidationError } from './errors';
 
 export const TOPIC_EXTRACTION_PROMPT_VERSION = 'topics:v1';

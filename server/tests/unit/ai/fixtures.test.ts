@@ -2,7 +2,7 @@ import {
   llmCardOutputSchema,
   llmQuizOutputSchema,
   llmTopicExtractionOutputSchema,
-} from '@reviewagent/shared';
+} from '@review-agent/shared';
 import {
   detectFixtureCourseFromMessages,
   loadDemoFixtures,

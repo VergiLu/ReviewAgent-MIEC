@@ -3,8 +3,8 @@ import type {
   LlmCompletionResult,
   LlmMessage,
   LlmProviderContract,
-} from '@reviewagent/shared';
-import { RAG_DEFAULTS } from '@reviewagent/shared';
+} from '@review-agent/shared';
+import { RAG_DEFAULTS } from '@review-agent/shared';
 import { DemoFixtureMissingError, LlmSchemaValidationError } from '../errors';
 import {
   detectFixtureCourseFromMessages,

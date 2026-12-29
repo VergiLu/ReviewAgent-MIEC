@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import { z } from 'zod';
-import type { ApiError, ApiErrorCode, ApiMeta, ApiResponse } from '@reviewagent/shared';
+import type { ApiError, ApiErrorCode, ApiMeta, ApiResponse } from '@review-agent/shared';
 
 interface ResponseLocals {
   requestId?: string;

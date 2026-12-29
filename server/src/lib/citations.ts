@@ -1,4 +1,4 @@
-import type { Citation, CitationCheckResult, CitationVerifierContract } from '@reviewagent/shared';
+import type { Citation, CitationCheckResult, CitationVerifierContract } from '@review-agent/shared';
 
 const BRACKET_CITATION_PATTERN = /\[(\d+)\]/g;
 

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Job, Material, PrismaClient } from '@prisma/client';
-import type { ExtractedPage, LlmProviderContract } from '@reviewagent/shared';
+import type { ExtractedPage, LlmProviderContract } from '@review-agent/shared';
 import { LlmRequestError, LlmUnavailableError } from '../ai/errors';
 import { extractTopics, type TopicExtractionResult } from '../ai/topics';
 import { chunkPages } from '../lib/chunk';

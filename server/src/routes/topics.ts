@@ -1,6 +1,9 @@
 import { Router, type RequestHandler } from 'express';
 import type { PrismaClient, Topic } from '@prisma/client';
-import { createManualTopicRequestSchema, regenerateTopicsRequestSchema } from '@reviewagent/shared';
+import {
+  createManualTopicRequestSchema,
+  regenerateTopicsRequestSchema,
+} from '@review-agent/shared';
 import { loadDemoFixtures, resolveFixtureCourse, type DemoFixtures } from '../ai/fixtures';
 import { asyncHandler, HttpError, sendSuccess } from '../lib/http';
 import { getAuthUserId } from '../middleware/auth';

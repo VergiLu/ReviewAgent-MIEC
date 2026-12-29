@@ -1,4 +1,4 @@
-import type { LlmProviderContract } from '@reviewagent/shared';
+import type { LlmProviderContract } from '@review-agent/shared';
 import { LlmUnavailableError } from '../errors';
 import { loadDemoFixtures, type DemoFixtures } from '../fixtures';
 import { createDemoLlmProvider } from './demo';

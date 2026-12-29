@@ -3,7 +3,7 @@ import type {
   ChunkingOptions,
   ExtractedPage,
   PageChunk,
-} from '@reviewagent/shared';
+} from '@review-agent/shared';
 
 export const DEFAULT_CHUNKING_OPTIONS = {
   minTokens: 500,

@@ -1,4 +1,4 @@
-import type { LlmMessage } from '@reviewagent/shared';
+import type { LlmMessage } from '@review-agent/shared';
 import { LlmRequestError, LlmSchemaValidationError } from '../../../src/ai/errors';
 import { createOpenAiCompatibleLlmProvider } from '../../../src/ai/llm/openaiCompatible';
 

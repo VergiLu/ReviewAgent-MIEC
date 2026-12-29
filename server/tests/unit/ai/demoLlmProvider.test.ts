@@ -3,7 +3,7 @@ import {
   llmCardOutputSchema,
   llmQuizOutputSchema,
   llmTopicExtractionOutputSchema,
-} from '@reviewagent/shared';
+} from '@review-agent/shared';
 import { DemoFixtureMissingError } from '../../../src/ai/errors';
 import { loadDemoFixtures } from '../../../src/ai/fixtures';
 import { createDemoLlmProvider } from '../../../src/ai/llm/demo';

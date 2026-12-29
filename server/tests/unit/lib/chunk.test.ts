@@ -1,4 +1,4 @@
-import type { ExtractedPage } from '@reviewagent/shared';
+import type { ExtractedPage } from '@review-agent/shared';
 import { chunkPages, countTokens, tokenizeWithOffsets } from '../../../src/lib/chunk';
 
 function makePage(page: number, text: string): ExtractedPage {

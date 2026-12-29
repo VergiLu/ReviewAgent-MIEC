@@ -1,4 +1,4 @@
-import type { EmbeddingProviderContract, EmbeddingResult } from '@reviewagent/shared';
+import type { EmbeddingProviderContract, EmbeddingResult } from '@review-agent/shared';
 
 const TOKEN_PATTERN = /[a-z0-9]+/g;
 

@@ -1,25 +1,36 @@
 import js from '@eslint/js';
+import eslintConfigPrettier from 'eslint-config-prettier';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
+
+const LINT_TARGET_FILES = [
+  'shared/contracts/**/*.ts',
+  'server/src/**/*.ts',
+  'server/tests/**/*.ts',
+  'app/app/**/*.{ts,tsx}',
+  'app/src/**/*.{ts,tsx}',
+];
 
 export default tseslint.config(
   {
     ignores: [
       '**/node_modules/**',
       '**/dist/**',
-      '**/build/**',
-      '**/coverage/**',
       '**/.expo/**',
-      '**/web-build/**',
+      '**/coverage/**',
+      '**/*.pdf',
+      '**/*.md',
+      '**/babel.config.js',
+      '**/metro.config.js',
+      'app/app.json',
     ],
   },
-  js.configs.recommended,
-  ...tseslint.configs.recommended,
   {
-    files: ['**/*.ts'],
+    files: LINT_TARGET_FILES,
+    extends: [js.configs.recommended, ...tseslint.configs.recommended],
     languageOptions: {
       ecmaVersion: 2022,
-      globals: { ...globals.node },
+      sourceType: 'module',
     },
     rules: {
       '@typescript-eslint/no-unused-vars': [
@@ -30,17 +41,36 @@ export default tseslint.config(
           caughtErrorsIgnorePattern: '^_',
         },
       ],
-      '@typescript-eslint/consistent-type-imports': [
-        'warn',
-        { prefer: 'type-imports', fixStyle: 'inline-type-imports' },
-      ],
     },
   },
   {
-    files: ['**/*.js', '**/*.mjs', '**/*.cjs'],
+    files: ['shared/contracts/**/*.ts', 'server/src/**/*.ts'],
     languageOptions: {
-      ecmaVersion: 2022,
-      globals: { ...globals.node },
+      globals: {
+        ...globals.es2022,
+        ...globals.node,
+      },
     },
   },
+  {
+    files: ['server/tests/**/*.ts'],
+    languageOptions: {
+      globals: {
+        ...globals.es2022,
+        ...globals.node,
+        ...globals.jest,
+      },
+    },
+  },
+  {
+    files: ['app/app/**/*.{ts,tsx}', 'app/src/**/*.{ts,tsx}'],
+    languageOptions: {
+      globals: {
+        ...globals.es2022,
+        ...globals.browser,
+        process: 'readonly',
+      },
+    },
+  },
+  eslintConfigPrettier,
 );

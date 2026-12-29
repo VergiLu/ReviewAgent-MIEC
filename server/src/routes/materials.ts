@@ -3,7 +3,7 @@ import path from 'node:path';
 import { Router, type RequestHandler } from 'express';
 import multer from 'multer';
 import type { PrismaClient } from '@prisma/client';
-import { UPLOAD_LIMITS } from '@reviewagent/shared';
+import { UPLOAD_LIMITS } from '@review-agent/shared';
 import { asyncHandler, HttpError, sendSuccess } from '../lib/http';
 import { createId } from '../lib/ids';
 import { getAuthUserId } from '../middleware/auth';

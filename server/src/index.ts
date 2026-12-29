@@ -1,6 +1,6 @@
 import path from 'node:path';
 import dotenv from 'dotenv';
-import type { LlmProviderContract } from '@reviewagent/shared';
+import type { LlmProviderContract } from '@review-agent/shared';
 import { createAiProviders } from './ai';
 import { createApp } from './app';
 import { parseEnv } from './config/env';

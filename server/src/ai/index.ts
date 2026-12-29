@@ -1,4 +1,4 @@
-import type { EmbeddingProviderContract, LlmProviderContract } from '@reviewagent/shared';
+import type { EmbeddingProviderContract, LlmProviderContract } from '@review-agent/shared';
 import type { Env } from '../config/env';
 import { createEmbeddingProvider } from './embedding';
 import { loadDemoFixtures, type DemoFixtures } from './fixtures';
