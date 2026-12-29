@@ -4,6 +4,7 @@ import express, { type Express } from 'express';
 import helmet from 'helmet';
 import type { DemoFixtures } from './ai/fixtures';
 import { createRequireAuth, getAuthUserId } from './middleware/auth';
+import { createCoursesRouter } from './routes/courses';
 import { createAuthRouter } from './routes/auth';
 import type { AuthService } from './services/auth';
 import {
@@ -56,6 +57,7 @@ export function createApp(deps: AppDependencies): Express {
   if (deps.services) {
     const { prisma, worker, uploadsDir, auth, fixtures } = deps.services;
     const authenticate = createRequireAuth(auth);
+    app.use('/api/v1/courses', createCoursesRouter(prisma, uploadsDir, authenticate));
     app.use('/api/v1/auth', createAuthRouter(auth, authenticate));
     app.get(
       '/api/v1/me',
