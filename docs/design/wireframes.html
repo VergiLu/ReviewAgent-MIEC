@@ -1,0 +1,1396 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>8 屏线框 · Finals Week Review Planner</title>
+<style>
+  :root {
+    --primary: #1E3A5F;
+    --primary-pressed: #152C48;
+    --primary-soft: #E8EEF7;
+    --accent: #0F766E;
+    --text: #14243B;
+    --text-secondary: #475569;
+    --text-muted: #5E6A7D;
+    --text-placeholder: #6B7789;
+    --background: #F6F8FB;
+    --surface: #FFFFFF;
+    --surface-alt: #F1F5F9;
+    --border: #CBD5E1;
+    --border-control: #7C8AA0;
+    --divider: #E2E8F0;
+    --danger: #B91C1C;
+    --danger-soft: #FEE2E2;
+    --success: #166534;
+    --success-soft: #DCFCE7;
+    --warning: #92400E;
+    --warning-soft: #FEF3C7;
+    --info: #1D4ED8;
+    --info-soft: #DBEAFE;
+    --skeleton: #E2E8F0;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #E9EEF5;
+    color: var(--text);
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .board { max-width: 1680px; margin: 0 auto; padding: 30px 24px 46px; }
+
+  .board-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 28px;
+    padding: 30px 34px;
+    color: #fff;
+    background: linear-gradient(135deg, #0B1F3A 0%, #1E3A5F 62%, #285078 100%);
+    border-radius: 24px;
+    box-shadow: 0 18px 46px rgba(11, 31, 58, 0.18);
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 1.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .board-header .eyebrow { color: #A9C1DC; }
+  .board-header h1 {
+    margin: 8px 0 6px;
+    font-size: 38px;
+    line-height: 1.08;
+    letter-spacing: -1.2px;
+  }
+  .board-header p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 22px;
+    color: #C9D8E8;
+  }
+  .header-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    flex: 0 0 auto;
+  }
+  .palette-strip { display: flex; gap: 6px; }
+  .palette-strip span {
+    width: 22px; height: 22px; border-radius: 7px;
+    border: 1px solid rgba(255,255,255,0.26);
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-end; }
+  .legend-chip {
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: #EAF2FA;
+    font-size: 10px;
+    line-height: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .legend-chip strong { color: #fff; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 26px 4px 12px;
+  }
+  .section-label h2 { margin: 0; font-size: 15px; letter-spacing: -0.2px; }
+  .section-label span { font-size: 11px; color: var(--text-muted); }
+
+  .screens {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .screen {
+    background: #fff;
+    border: 1px solid rgba(203, 213, 225, 0.6);
+    border-radius: 22px;
+    padding: 16px;
+    box-shadow: 0 5px 20px rgba(11, 31, 58, 0.06);
+  }
+  .screen-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .screen-head .num {
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .screen-head h2 { margin: 0; font-size: 15px; flex: 1; letter-spacing: -0.2px; }
+  .owner {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  .phone {
+    position: relative;
+    height: 800px;
+    padding: 9px;
+    border-radius: 38px;
+    background: #0B1F3A;
+    box-shadow: 0 22px 44px rgba(11, 31, 58, 0.2), inset 0 0 0 1px rgba(255,255,255,0.08);
+  }
+  .viewport {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 30px;
+    background: var(--background);
+  }
+  .statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 0 0 auto;
+    height: 26px;
+    padding: 0 18px;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .statusbar .dots { display: flex; gap: 3px; }
+  .statusbar .dots i {
+    display: block; width: 4px; height: 4px; border-radius: 50%;
+    background: var(--text); opacity: 0.7;
+  }
+
+  .screen-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .tab-screen { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  .tab-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 20px 10px;
+    flex: 0 0 auto;
+  }
+  .tab-header h1 { margin: 0 0 2px; font-size: 28px; line-height: 34px; letter-spacing: -0.8px; }
+  .tab-header p { margin: 0; font-size: 11px; line-height: 16px; color: var(--text-secondary); }
+  .small-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--primary); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; flex: 0 0 auto;
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 16px;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--divider);
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(30, 58, 95, 0.06);
+  }
+
+  /* ---------- buttons / chips / inputs ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 11px 14px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 700;
+    cursor: default;
+    white-space: nowrap;
+  }
+  .btn-block { width: 100%; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-secondary { background: #fff; border-color: var(--border-control); color: var(--primary); }
+  .btn-ghost { background: transparent; color: var(--primary); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-sm { min-height: 38px; padding: 8px 11px; font-size: 12px; border-radius: 10px; }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    line-height: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .chip-primary { background: var(--primary-soft); color: var(--primary); }
+  .chip-danger { background: var(--danger-soft); color: var(--danger); }
+  .chip-success { background: var(--success-soft); color: var(--success); }
+  .chip-warning { background: var(--warning-soft); color: var(--warning); }
+  .chip-info { background: var(--info-soft); color: var(--info); }
+  .chip-neutral { background: var(--surface-alt); color: var(--text-secondary); }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+
+  .field-label {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+    margin: 0 0 5px;
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .field-label .req { color: var(--danger); }
+  .input {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--border-control);
+    border-radius: 12px;
+    background: #fff;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--text);
+  }
+  .input.placeholder { color: var(--text-placeholder); }
+  .input.focus { border-color: var(--info); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12); }
+  .input.error { border-color: var(--danger); }
+  .input .trail { color: var(--primary); font-size: 11px; font-weight: 700; }
+  .helper { margin-top: 4px; font-size: 10px; line-height: 15px; color: var(--text-muted); }
+  .error-text { margin-top: 4px; font-size: 10px; line-height: 15px; color: var(--danger); font-weight: 700; }
+
+  /* ---------- screen 1 ---------- */
+  .auth-screen {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 22px 16px;
+    background: linear-gradient(180deg, #E8EEF7 0%, #F6F8FB 48%, #F6F8FB 100%);
+  }
+  .auth-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand-mark {
+    width: 38px; height: 38px;
+    border-radius: 12px;
+    background: var(--primary);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; letter-spacing: -0.6px;
+  }
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--divider);
+    border-radius: 999px;
+    background: var(--surface-alt);
+    flex: 0 0 auto;
+  }
+  .lang-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 24px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    color: var(--text-secondary);
+    font-size: 10px;
+    line-height: 14px;
+    font-weight: 800;
+  }
+  .lang-chip.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .auth-eyebrow { margin-top: 20px; font-size: 10px; letter-spacing: 1.4px; font-weight: 800; color: var(--text-muted); }
+  .auth-title { margin: 8px 0 8px; font-size: 30px; line-height: 36px; letter-spacing: -1px; }
+  .auth-sub { margin: 0; font-size: 12px; line-height: 19px; color: var(--text-secondary); }
+  .auth-tabs {
+    display: flex; gap: 22px;
+    margin-top: 22px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .auth-tab {
+    position: relative;
+    padding-bottom: 9px;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .auth-tab.active { color: var(--primary); }
+  .auth-tab.active::after {
+    content: "";
+    position: absolute; left: 0; right: 0; bottom: -1px;
+    height: 2px; border-radius: 99px; background: var(--primary);
+  }
+  .auth-form { display: flex; flex-direction: column; gap: 9px; margin-top: 16px; }
+  .auth-form .btn { margin-top: 4px; }
+  .strength { display: flex; align-items: center; gap: 7px; margin-top: -2px; }
+  .strength-bars { display: flex; gap: 3px; width: 86px; }
+  .strength-bars i { display: block; flex: 1; height: 4px; border-radius: 99px; background: var(--skeleton); }
+  .strength-bars i.on { background: var(--warning); }
+  .strength-text { font-size: 10px; line-height: 15px; color: var(--warning); font-weight: 800; }
+  .privacy { margin: auto 0 0; padding-top: 14px; font-size: 10px; line-height: 15px; color: var(--text-muted); }
+
+  /* ---------- screen 2 ---------- */
+  .course-card {
+    display: flex;
+    gap: 11px;
+    padding: 12px;
+  }
+  .course-bar { width: 4px; border-radius: 99px; flex: 0 0 auto; }
+  .bg-blue { background: #1D4ED8; }
+  .bg-teal { background: #0F766E; }
+  .bg-amber { background: #B45309; }
+  .bg-rose { background: #BE123C; }
+  .bg-slate { background: #475569; }
+  .bg-violet { background: #6D28D9; }
+  .course-main { flex: 1; min-width: 0; }
+  .course-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .course-name { font-size: 15px; line-height: 20px; font-weight: 800; letter-spacing: -0.1px; }
+  .more {
+    width: 28px; height: 28px; margin: -6px -6px 0 0;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted);
+    font-size: 18px; line-height: 1; font-weight: 700;
+    flex: 0 0 auto;
+  }
+  .course-meta { margin-top: 3px; font-size: 11px; line-height: 16px; color: var(--text-secondary); }
+  .course-card .chip-row { margin-top: 7px; }
+
+  .fab {
+    position: absolute;
+    right: 18px;
+    bottom: 72px;
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; line-height: 1; font-weight: 400;
+    box-shadow: 0 10px 20px rgba(30, 58, 95, 0.28);
+    z-index: 5;
+  }
+
+  /* ---------- tab bar ---------- */
+  .tabbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    flex: 0 0 auto;
+    height: 58px;
+    padding: 0 8px 5px;
+    border-top: 1px solid var(--divider);
+    background: #fff;
+  }
+  .tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding-top: 7px;
+    font-size: 10px;
+    line-height: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .tab svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .tab.active { color: var(--primary); font-weight: 800; }
+
+  /* ---------- screen 3 / 4 / 6 / 7 stack ---------- */
+  .stack-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    height: 44px;
+    padding: 0 16px;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 800;
+  }
+  .back {
+    display: flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; margin-left: -8px;
+    color: var(--primary);
+    font-size: 28px; line-height: 1; font-weight: 400;
+  }
+  .stack-content { flex: 1; min-height: 0; padding: 2px 16px 12px; overflow: hidden; }
+  .stack-footer {
+    flex: 0 0 auto;
+    padding: 10px 16px 14px;
+    background: var(--background);
+    border-top: 1px solid rgba(226, 232, 240, 0.8);
+  }
+
+  .course-hero { padding: 14px; border-radius: 18px; }
+  .hero-top { display: flex; align-items: center; gap: 8px; }
+  .course-dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+  .hero-title { font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -0.4px; }
+  .hero-meta { margin-top: 4px; font-size: 11px; line-height: 16px; color: var(--text-secondary); }
+  .hero-chip { margin-top: 9px; }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 14px 0 8px;
+  }
+  .section-head h3 { margin: 0; font-size: 13px; line-height: 18px; font-weight: 800; }
+  .section-head .link { font-size: 11px; line-height: 18px; font-weight: 800; color: var(--primary); }
+  .section-head .count { font-size: 10px; line-height: 16px; color: var(--text-muted); }
+
+  .material-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px; margin-bottom: 8px;
+    border-radius: 14px;
+  }
+  .pdf-badge {
+    width: 34px; height: 38px;
+    flex: 0 0 auto;
+    border-radius: 8px;
+    background: var(--danger-soft);
+    color: var(--danger);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 800;
+  }
+  .material-main { flex: 1; min-width: 0; }
+  .material-main b { display: block; font-size: 11px; line-height: 16px; }
+  .material-main span { display: block; margin-top: 2px; font-size: 10px; line-height: 14px; color: var(--text-muted); }
+
+  .topic-card {
+    display: flex; gap: 10px;
+    padding: 10px; margin-bottom: 8px;
+    border-radius: 14px;
+  }
+  .topic-num {
+    width: 28px; height: 28px; flex: 0 0 auto;
+    border-radius: 9px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800;
+  }
+  .topic-main { flex: 1; min-width: 0; }
+  .topic-main b { display: block; font-size: 12px; line-height: 17px; }
+  .topic-main p { margin: 2px 0 6px; font-size: 10px; line-height: 14px; color: var(--text-secondary); }
+  .mini-chip {
+    display: inline-flex; align-items: center;
+    padding: 2px 5px;
+    border-radius: 6px;
+    background: var(--surface-alt);
+    color: var(--text-secondary);
+    font-size: 9px; line-height: 13px; font-weight: 700;
+    white-space: nowrap;
+  }
+  .meta-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+
+  .course-context { margin: 2px 0 12px; font-size: 11px; line-height: 16px; color: var(--text-secondary); }
+  .selected-file { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 16px; margin-bottom: 16px; }
+  .file-pdf {
+    width: 44px; height: 44px; flex: 0 0 auto;
+    border-radius: 12px;
+    background: var(--danger-soft);
+    color: var(--danger);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800;
+  }
+  .file-main { flex: 1; min-width: 0; }
+  .file-main b { display: block; font-size: 12px; line-height: 17px; }
+  .file-main span { display: block; margin-top: 2px; font-size: 10px; line-height: 14px; color: var(--text-muted); }
+  .remove { width: 30px; height: 30px; border-radius: 50%; background: var(--surface-alt); color: var(--text-muted); display: flex; align-items: center; justify-content: center; font-size: 16px; line-height: 1; }
+
+  .steps { display: flex; gap: 6px; margin-bottom: 12px; }
+  .step {
+    flex: 1;
+    padding: 7px 4px;
+    border-radius: 9px;
+    background: var(--surface-alt);
+    color: var(--text-muted);
+    text-align: center;
+    font-size: 10px; line-height: 14px; font-weight: 800;
+  }
+  .step.done { background: var(--success-soft); color: var(--success); }
+  .step.active { background: var(--primary); color: #fff; }
+  .progress { height: 8px; border-radius: 99px; background: var(--skeleton); overflow: hidden; }
+  .progress > div { height: 100%; border-radius: 99px; background: var(--primary); }
+  .progress-label { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; font-size: 11px; line-height: 16px; color: var(--text-secondary); }
+  .progress-label b { color: var(--primary); }
+  .info-note {
+    margin-top: 14px;
+    padding: 10px 11px;
+    border-radius: 11px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 10px;
+    line-height: 16px;
+  }
+  .fallback-card { margin-top: 14px; padding: 12px; border-radius: 14px; background: #fff; border: 1px dashed var(--border); }
+  .fallback-title { font-size: 11px; line-height: 16px; font-weight: 800; }
+  .fallback-desc { margin: 3px 0 10px; font-size: 10px; line-height: 15px; color: var(--text-muted); }
+  .fallback-actions { display: flex; gap: 8px; }
+  .fallback-actions .btn { flex: 1; }
+
+  /* ---------- screen 5 ---------- */
+  .plan-summary { padding: 12px 13px; border-radius: 16px; }
+  .summary-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .summary-line span { font-size: 11px; line-height: 16px; color: var(--text-secondary); font-weight: 700; }
+  .summary-line b { font-size: 12px; line-height: 16px; }
+  .plan-summary .progress { margin-top: 9px; }
+  .summary-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 10px; line-height: 14px; color: var(--text-muted); }
+  .segment { display: flex; gap: 6px; margin-top: 12px; }
+  .seg {
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--surface-alt);
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 15px;
+    font-weight: 800;
+  }
+  .seg.active { background: var(--primary-soft); color: var(--primary); }
+  .task-list { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+  .task { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; border-radius: 15px; }
+  .task.done { background: #F8FBF9; }
+  .task-check {
+    width: 22px; height: 22px; flex: 0 0 auto;
+    margin-top: 1px;
+    border: 1.5px solid var(--border-control);
+    border-radius: 7px;
+    background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    font-size: 13px; font-weight: 800;
+  }
+  .task.done .task-check { background: var(--success); border-color: var(--success); }
+  .task-main { flex: 1; min-width: 0; }
+  .task-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .task-top b { font-size: 12px; line-height: 17px; }
+  .task-meta { margin-top: 3px; font-size: 10px; line-height: 14px; color: var(--text-muted); }
+  .skip {
+    flex: 0 0 auto;
+    padding: 4px 7px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text-secondary);
+    font-size: 10px;
+    line-height: 13px;
+    font-weight: 700;
+  }
+  .plan-regenerate { margin-top: 12px; }
+
+  /* ---------- screen 6 ---------- */
+  .review-head { margin: 2px 0 10px; }
+  .review-head .chip { margin-bottom: 7px; }
+  .review-head h2 { margin: 0; font-size: 22px; line-height: 28px; letter-spacing: -0.5px; }
+  .review-head p { margin: 3px 0 0; font-size: 10px; line-height: 15px; color: var(--text-muted); }
+  .flashcard {
+    margin-top: 13px;
+    padding: 18px;
+    border-radius: 24px;
+    background: #fff;
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 26px rgba(30, 58, 95, 0.10);
+    min-height: 258px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .fc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .fc-kicker { font-size: 10px; line-height: 14px; letter-spacing: 1px; font-weight: 800; color: var(--primary); }
+  .fc-text { margin: 18px 0; font-size: 22px; line-height: 31px; font-weight: 800; letter-spacing: -0.3px; }
+  .fc-hint { text-align: center; font-size: 10px; line-height: 14px; color: var(--text-muted); }
+  .card-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+  .nav-btn {
+    padding: 7px 11px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--text-secondary);
+    font-size: 10px;
+    line-height: 14px;
+    font-weight: 700;
+  }
+  .nav-btn.disabled { opacity: 0.45; }
+  .card-count { font-size: 11px; line-height: 16px; font-weight: 800; color: var(--text-secondary); }
+  .review-cta { margin-top: 12px; }
+
+  /* ---------- screen 7 ---------- */
+  .ethics {
+    margin: 0 16px 8px;
+    padding: 9px 11px;
+    border-radius: 11px;
+    background: var(--info-soft);
+    color: var(--info);
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    font-size: 10px;
+    line-height: 15px;
+    font-weight: 700;
+  }
+  .ethics-dot { width: 17px; height: 17px; border-radius: 50%; background: var(--info); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; flex: 0 0 auto; margin-top: 0; }
+  .single-turn { margin: 2px 0 10px; font-size: 10px; line-height: 15px; color: var(--text-muted); }
+  .question-box { min-height: 64px; padding: 11px 12px; border: 1px solid var(--border-control); border-radius: 14px; background: #fff; font-size: 13px; line-height: 20px; }
+  .ask-row { margin-top: 10px; }
+  .answer-card { margin-top: 14px; padding: 13px; border-radius: 16px; }
+  .answer-label { font-size: 10px; line-height: 14px; letter-spacing: 1px; font-weight: 800; color: var(--primary); }
+  .answer-card p { margin: 7px 0 0; font-size: 13px; line-height: 21px; color: var(--text); }
+  .cite { display: inline-flex; align-items: center; margin-left: 2px; padding: 0 3px; border-radius: 4px; background: var(--primary-soft); color: var(--primary); font-size: 10px; line-height: 16px; font-weight: 800; }
+  .sources { margin-top: 11px; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+  .sources-label { margin-right: 2px; font-size: 10px; line-height: 15px; color: var(--text-muted); font-weight: 700; }
+  .source-chip { padding: 4px 8px; border: 1px solid transparent; border-radius: 8px; background: var(--primary-soft); color: var(--primary); font-size: 10px; line-height: 14px; font-weight: 800; }
+  .source-preview { margin-top: 12px; padding: 12px; border-radius: 14px; background: #fff; border: 1px solid var(--border); }
+  .source-preview-head { font-size: 10px; line-height: 14px; color: var(--text-muted); font-weight: 800; }
+  .source-preview p { margin: 6px 0 0; font-size: 11px; line-height: 17px; color: var(--text-secondary); }
+  .source-preview-footer { margin-top: 9px; font-size: 9px; line-height: 13px; color: var(--text-muted); }
+
+  /* ---------- screen 8 ---------- */
+  .profile-card { display: flex; align-items: center; gap: 11px; padding: 12px; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; flex: 0 0 auto; }
+  .profile-main { min-width: 0; }
+  .profile-main b { display: block; font-size: 14px; line-height: 20px; }
+  .profile-main span { display: block; margin-top: 2px; font-size: 10px; line-height: 14px; color: var(--text-muted); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .stat { padding: 11px 12px; border-radius: 15px; }
+  .stat span { display: block; font-size: 10px; line-height: 14px; color: var(--text-muted); font-weight: 700; }
+  .stat b { display: block; margin: 4px 0 2px; font-size: 23px; line-height: 28px; letter-spacing: -0.6px; }
+  .stat small { display: block; font-size: 9px; line-height: 13px; color: var(--text-muted); }
+  .mastery-card { margin-top: 10px; padding: 12px; }
+  .mastery-course { display: flex; align-items: center; gap: 6px; margin-bottom: 9px; font-size: 11px; line-height: 15px; font-weight: 800; }
+  .mastery-dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; }
+  .mastery-row { display: grid; grid-template-columns: 82px 1fr 30px 42px; align-items: center; gap: 6px; margin: 7px 0; font-size: 10px; line-height: 14px; }
+  .mastery-row .m-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); }
+  .m-bar { height: 6px; border-radius: 99px; background: var(--skeleton); overflow: hidden; }
+  .m-bar > div { height: 100%; border-radius: 99px; background: var(--primary); }
+  .m-pct { font-weight: 800; text-align: right; color: var(--text); }
+  .m-label { font-size: 9px; color: var(--text-muted); font-weight: 700; text-align: right; }
+  .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 11px 12px; border-radius: 14px; }
+  .settings-row .s-label { font-size: 11px; line-height: 16px; font-weight: 700; }
+  .settings-row .s-value { display: flex; align-items: center; gap: 8px; font-size: 11px; line-height: 16px; color: var(--text-secondary); }
+  .settings-row .s-link { color: var(--primary); font-weight: 800; }
+  .settings-row.danger .s-label { color: var(--danger); }
+  .settings-row.danger { background: var(--danger-soft); border-color: transparent; }
+  .logout-row .s-label { color: var(--text); }
+
+  /* ---------- notes ---------- */
+  .notes { margin-top: 11px; }
+  .state-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+  .st { padding: 2px 6px; border-radius: 5px; background: var(--surface-alt); color: var(--text-secondary); font-size: 9px; line-height: 12px; font-weight: 700; }
+  .notes p { margin: 0; font-size: 10px; line-height: 15px; color: var(--text-muted); }
+
+  .footer {
+    margin-top: 26px;
+    padding: 18px 20px;
+    border-radius: 16px;
+    background: #fff;
+    border: 1px solid rgba(203, 213, 225, 0.6);
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 17px;
+  }
+  .footer b { color: var(--text); }
+
+  @media (max-width: 1280px) {
+    .screens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .board-header { align-items: flex-start; flex-direction: column; }
+    .header-meta { align-items: flex-start; }
+    .legend { justify-content: flex-start; }
+  }
+  @media (max-width: 760px) {
+    .screens { grid-template-columns: 1fr; }
+    .board { padding: 18px 12px 30px; }
+    .board-header { padding: 24px 22px; }
+    .board-header h1 { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <header class="board-header">
+    <div>
+      <div class="eyebrow">CS385FZ · Sprint 0 · 0.4</div>
+      <h1>8 屏线框规范</h1>
+      <p>Finals Week Review Planner · 成员 A · 2026-12 · 主状态示意，完整三态/文案/无障碍见 8屏线框规范.md</p>
+    </div>
+    <div class="header-meta">
+      <div class="palette-strip" aria-hidden="true">
+        <span style="background:#1E3A5F"></span>
+        <span style="background:#0F766E"></span>
+        <span style="background:#7C8AA0"></span>
+        <span style="background:#E8EEF7"></span>
+        <span style="background:#B91C1C"></span>
+        <span style="background:#FEF3C7"></span>
+      </div>
+      <div class="legend">
+        <span class="legend-chip"><strong>A</strong> 屏幕 1 / 2 / 8</span>
+        <span class="legend-chip"><strong>B</strong> 屏幕 5</span>
+        <span class="legend-chip"><strong>C</strong> 屏幕 3 / 4 / 6 / 7</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="section-label">
+    <h2>主状态线框</h2>
+    <span>所有文字为界面文案示意；实际数据以接口返回为准</span>
+  </div>
+
+  <main class="screens">
+
+    <!-- 01 -->
+    <article class="screen">
+      <div class="screen-head">
+        <span class="num">01</span>
+        <h2>登录 / 注册</h2>
+        <span class="owner">A</span>
+      </div>
+      <div class="phone">
+        <div class="viewport">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+          <div class="auth-screen">
+            <div class="auth-top">
+              <div class="brand-mark" aria-hidden="true">FP</div>
+              <div class="lang-switch" aria-label="语言切换">
+                <span class="lang-chip active">中文</span>
+                <span class="lang-chip">EN</span>
+              </div>
+            </div>
+            <div class="auth-eyebrow">FINALS WEEK REVIEW PLANNER</div>
+            <h1 class="auth-title">期末复习<br />规划助手</h1>
+            <p class="auth-sub">先想清楚今天学什么，再开始学。</p>
+
+            <div class="auth-tabs">
+              <span class="auth-tab">登录</span>
+              <span class="auth-tab active">注册</span>
+            </div>
+
+            <div class="auth-form">
+              <div>
+                <div class="field-label">显示名 <span class="req">*</span></div>
+                <div class="input">小林</div>
+              </div>
+              <div>
+                <div class="field-label">邮箱 <span class="req">*</span></div>
+                <div class="input">lin@example.com</div>
+              </div>
+              <div>
+                <div class="field-label">密码 <span class="req">*</span></div>
+                <div class="input">
+                  <span>••••••••</span>
+                  <span class="trail">显示</span>
+                </div>
+                <div class="strength">
+                  <div class="strength-bars" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></div>
+                  <span class="strength-text">密码强度：中</span>
+                </div>
+                <div class="helper">至少 8 位，建议包含字母和数字</div>
+              </div>
+              <button class="btn btn-primary btn-block">创建账号</button>
+            </div>
+
+            <p class="privacy">你的资料仅本人可见，不用于训练模型。</p>
+          </div>
+        </div>
+      </div>
+      <div class="notes">
+        <div class="state-row"><span class="st">提交中</span><span class="st">错误</span><span class="st">成功</span><span class="st">注册→登录分支</span></div>
+        <p>图中为注册态；登录态隐藏显示名和强度条。字段错误落在输入框下方；服务端错误用顶部提示条。</p>
+      </div>
+    </article>
+
+    <!-- 02 -->
+    <article class="screen">
+      <div class="screen-head">
+        <span class="num">02</span>
+        <h2>课程列表</h2>
+        <span class="owner">A</span>
+      </div>
+      <div class="phone">
+        <div class="viewport">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+          <div class="tab-screen">
+            <div class="tab-header">
+              <div>
+                <div class="eyebrow">STUDY PLAN</div>
+                <h1>课程</h1>
+                <p>按考试日期排序，最近的考试在前</p>
+              </div>
+              <div class="small-avatar" aria-hidden="true">林</div>
+            </div>
+
+            <div class="list">
+              <div class="card course-card">
+                <div class="course-bar bg-blue"></div>
+                <div class="course-main">
+                  <div class="course-top">
+                    <div class="course-name">数据结构</div>
+                    <div class="more" aria-hidden="true">⋯</div>
+                  </div>
+                  <div class="course-meta">2027年1月5日 · 周二</div>
+                  <div class="chip-row">
+                    <span class="chip chip-danger">还有 3 天</span>
+                    <span class="chip chip-neutral">3 学分</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card course-card">
+                <div class="course-bar bg-teal"></div>
+                <div class="course-main">
+                  <div class="course-top">
+                    <div class="course-name">线性代数</div>
+                    <div class="more" aria-hidden="true">⋯</div>
+                  </div>
+                  <div class="course-meta">2027年1月8日 · 周五</div>
+                  <div class="chip-row">
+                    <span class="chip chip-warning">还有 6 天</span>
+                    <span class="chip chip-neutral">4 学分</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card course-card">
+                <div class="course-bar bg-amber"></div>
+                <div class="course-main">
+                  <div class="course-top">
+                    <div class="course-name">大学英语</div>
+                    <div class="more" aria-hidden="true">⋯</div>
+                  </div>
+                  <div class="course-meta">2027年1月14日 · 周四</div>
+                  <div class="chip-row">
+                    <span class="chip chip-neutral">还有 12 天</span>
+                    <span class="chip chip-neutral">2 学分</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="fab" aria-hidden="true">+</div>
+            <nav class="tabbar" aria-label="底部导航">
+              <div class="tab active">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z"/><path d="M4 18a2 2 0 0 1 2-2h14"/></svg>
+                <span>课程</span>
+              </div>
+              <div class="tab">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+                <span>计划</span>
+              </div>
+              <div class="tab">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                <span>我的</span>
+              </div>
+            </nav>
+          </div>
+        </div>
+      </div>
+      <div class="notes">
+        <div class="state-row"><span class="st">骨架屏</span><span class="st">空状态</span><span class="st">失败重试</span><span class="st">新建/编辑/删除</span></div>
+        <p>FAB 新建；每张卡的「⋯」是独立按钮；删除弹窗写明级联删除范围。已结束课程放末尾分组。</p>
+      </div>
+    </article>
+
+    <!-- 03 -->
+    <article class="screen">
+      <div class="screen-head">
+        <span class="num">03</span>
+        <h2>课程详情</h2>
+        <span class="owner">C</span>
+      </div>
+      <div class="phone">
+        <div class="viewport">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+          <div class="screen-body">
+            <div class="stack-header"><span class="back" aria-hidden="true">‹</span><span>课程详情</span></div>
+            <div class="stack-content">
+              <div class="card course-hero">
+                <div class="hero-top">
+                  <span class="course-dot bg-blue"></span>
+                  <span class="hero-title">数据结构</span>
+                </div>
+                <div class="hero-meta">2027年1月5日 · 周二 · 3 学分</div>
+                <div class="hero-chip"><span class="chip chip-danger">还有 3 天</span></div>
+              </div>
+
+              <div class="section-head">
+                <h3>学习资料</h3>
+                <span class="link">上传资料</span>
+              </div>
+              <div class="card material-row">
+                <div class="pdf-badge">PDF</div>
+                <div class="material-main">
+                  <b>lecture_03.pdf</b>
+                  <span>12 页 · 解析完成</span>
+                </div>
+                <span class="chip chip-success">已完成</span>
+              </div>
+              <div class="card material-row">
+                <div class="pdf-badge">PDF</div>
+                <div class="material-main">
+                  <b>syllabus.pdf</b>
+                  <span>4 页 · 解析完成</span>
+                </div>
+                <span class="chip chip-success">已完成</span>
+              </div>
+
+              <div class="section-head">
+                <h3>复习大纲</h3>
+                <span class="count">9 个主题</span>
+              </div>
+              <div class="card topic-card">
+                <div class="topic-num">01</div>
+                <div class="topic-main">
+                  <b>线性表与数组</b>
+                  <p>顺序存储与链式存储的取舍</p>
+                  <div class="meta-chips">
+                    <span class="mini-chip">重要性 5</span>
+                    <span class="mini-chip">难度 4</span>
+                    <span class="mini-chip">60 分钟</span>
+                    <span class="mini-chip">第 12 页</span>
+                  </div>
+                </div>
+              </div>
+              <div class="card topic-card">
+                <div class="topic-num">02</div>
+                <div class="topic-main">
+                  <b>栈与队列</b>
+                  <p>后进先出、先进先出与典型应用</p>
+                  <div class="meta-chips">
+                    <span class="mini-chip">重要性 4</span>
+                    <span class="mini-chip">难度 3</span>
+                    <span class="mini-chip">45 分钟</span>
+                    <span class="mini-chip">第 28 页</span>
+                  </div>
+                </div>
+              </div>
+              <div class="card topic-card">
+                <div class="topic-num">03</div>
+                <div class="topic-main">
+                  <b>树与二叉树</b>
+                  <p>遍历方式与递归实现</p>
+                  <div class="meta-chips">
+                    <span class="mini-chip">重要性 5</span>
+                    <span class="mini-chip">难度 5</span>
+                    <span class="mini-chip">90 分钟</span>
+                    <span class="mini-chip">第 45 页</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="stack-footer">
+              <button class="btn btn-primary btn-block">生成复习计划</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="notes">
+        <div class="state-row"><span class="st">加载</span><span class="st">无资料</span><span class="st">解析中</span><span class="st">失败重试</span><span class="st">生成计划中</span></div>
+        <p>主题行可点进入复习；无资料/无主题时底部按钮禁用并解释原因。解析失败给重试和手动输入主题。</p>
+      </div>
+    </article>
+
+    <!-- 04 -->
+    <article class="screen">
+      <div class="screen-head">
+        <span class="num">04</span>
+        <h2>上传资料</h2>
+        <span class="owner">C</span>
+      </div>
+      <div class="phone">
+        <div class="viewport">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+          <div class="screen-body">
+            <div class="stack-header"><span class="back" aria-hidden="true">‹</span><span>上传资料</span></div>
+            <div class="stack-content">
+              <div class="course-context">为《数据结构》添加 PDF</div>
+
+              <div class="card selected-file">
+                <div class="file-pdf">PDF</div>
+                <div class="file-main">
+                  <b>lecture_03.pdf</b>
+                  <span>2.1 MB · 文本型 PDF</span>
+                </div>
+                <div class="remove" aria-hidden="true">×</div>
+              </div>
+
+              <div class="steps">
+                <div class="step done">上传</div>
+                <div class="step active">解析</div>
+                <div class="step">抽取主题</div>
+              </div>
+              <div class="progress" aria-hidden="true"><div style="width:64%"></div></div>
+              <div class="progress-label">
+                <span>正在解析第 8 / 12 页</span>
+                <b>64%</b>
+              </div>
+
+              <div class="info-note">解析在后台进行，离开页面不会中断。完成后回到课程详情即可看到主题大纲。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="notes">
+        <div class="state-row"><span class="st">选择文件</span><span class="st">上传中</span><span class="st">解析中</span><span class="st">失败</span><span class="st">成功</span></div>
+        <p>只接受文本型 PDF、≤20MB；轮询 Job；失败重试与手动主题兜底。进度条带百分比/页数文字。</p>
+      </div>
+    </article>
+
+    <!-- 05 -->
+    <article class="screen">
+      <div class="screen-head">
+        <span class="num">05</span>
+        <h2>计划 / 今日</h2>
+        <span class="owner">B</span>
+      </div>
+      <div class="phone">
+        <div class="viewport">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+          <div class="tab-screen">
+            <div class="tab-header">
+              <div>
+                <div class="eyebrow">TODAY</div>
+                <h1>计划</h1>
+                <p>1月2日 · 周六</p>
+              </div>
+              <span class="chip chip-primary">每日 3 小时</span>
+            </div>
+
+            <div class="list">
+              <div class="card plan-summary">
+                <div class="summary-line">
+                  <span>今日进度</span>
+                  <b>1 / 3 项</b>
+                </div>
+                <div class="progress" aria-hidden="true"><div style="width:33%"></div></div>
+                <div class="summary-foot">
+                  <span>已完成 30 / 90 分钟</span>
+                  <span>预计 90 分钟</span>
+                </div>
+              </div>
+
+              <div class="segment">
+                <span class="seg active">今日</span>
+                <span class="seg">本周</span>
+              </div>
+
+              <div class="task-list">
+                <div class="card task done">
+                  <div class="task-check" aria-hidden="true">✓</div>
+                  <div class="task-main">
+                    <div class="task-top">
+                      <span class="chip chip-primary">经济学</span>
+                      <b>机会成本</b>
+                    </div>
+                    <div class="task-meta">学习 · 30 分钟</div>
+                  </div>
+                  <span class="chip chip-success">已完成</span>
+                </div>
+
+                <div class="card task">
+                  <div class="task-check" aria-hidden="true"></div>
+                  <div class="task-main">
+                    <div class="task-top">
+                      <span class="chip chip-primary">数据结构</span>
+                      <b>栈与队列</b>
+                    </div>
+                    <div class="task-meta">学习 · 40 分钟</div>
+                  </div>
+                  <button class="skip">跳过</button>
+                </div>
+
+                <div class="card task">
+                  <div class="task-check" aria-hidden="true"></div>
+                  <div class="task-main">
+                    <div class="task-top">
+                      <span class="chip chip-primary">线性代数</span>
+                      <b>特征值与特征向量</b>
+                    </div>
+                    <div class="task-meta">复习 · 20 分钟</div>
+                  </div>
+                  <button class="skip">跳过</button>
+                </div>
+              </div>
+
+              <button class="btn btn-secondary btn-block plan-regenerate">重新生成计划</button>
+            </div>
+
+            <nav class="tabbar" aria-label="底部导航">
+              <div class="tab">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z"/><path d="M4 18a2 2 0 0 1 2-2h14"/></svg>
+                <span>课程</span>
+              </div>
+              <div class="tab active">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+                <span>计划</span>
+              </div>
+              <div class="tab">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                <span>我的</span>
+              </div>
+            </nav>
+          </div>
+        </div>
+      </div>
+      <div class="notes">
+        <div class="state-row"><span class="st">加载</span><span class="st">三类空态</span><span class="st">错误重试</span><span class="st">周视图</span><span class="st">通知被拒</span></div>
+        <p>完成/跳过写回；重新生成前确认并说明保留已完成记录。周视图需要 7 天数据（契约问题 4）。</p>
+      </div>
+    </article>
+
+    <!-- 06 -->
+    <article class="screen">
+      <div class="screen-head">
+        <span class="num">06</span>
+        <h2>复习</h2>
+        <span class="owner">C</span>
+      </div>
+      <div class="phone">
+        <div class="viewport">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+          <div class="screen-body">
+            <div class="stack-header"><span class="back" aria-hidden="true">‹</span><span>复习</span></div>
+            <div class="stack-content">
+              <div class="review-head">
+                <span class="chip chip-primary">经济学</span>
+                <h2>机会成本</h2>
+                <p>5 张卡 · 3 道小测</p>
+              </div>
+
+              <div class="segment">
+                <span class="seg active">卡片</span>
+                <span class="seg">小测</span>
+              </div>
+
+              <div class="flashcard">
+                <div class="fc-top">
+                  <span class="fc-kicker">概念卡</span>
+                </div>
+                <div class="fc-text">什么是机会成本？</div>
+                <div class="fc-hint">点击卡片查看要点</div>
+              </div>
+
+              <div class="card-nav">
+                <button class="nav-btn disabled">上一张</button>
+                <span class="card-count">1 / 5</span>
+                <button class="nav-btn">下一张</button>
+              </div>
+
+              <div class="review-cta">
+                <button class="btn btn-primary btn-block">去做 3 道小测</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="notes">
+        <div class="state-row"><span class="st">加载</span><span class="st">空</span><span class="st">提交中</span><span class="st">判分结果</span><span class="st">计划变化</span></div>
+        <p>背面：要点 +「来源 · 第 12 页」；小测提交禁用防重，成功后展示解析并刷新计划。翻卡尊重减少动态效果。</p>
+      </div>
+    </article>
+
+    <!-- 07 -->
+    <article class="screen">
+      <div class="screen-head">
+        <span class="num">07</span>
+        <h2>答疑</h2>
+        <span class="owner">C</span>
+      </div>
+      <div class="phone">
+        <div class="viewport">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+          <div class="screen-body">
+            <div class="stack-header"><span class="back" aria-hidden="true">‹</span><span>答疑</span></div>
+            <div class="ethics">
+              <span class="ethics-dot" aria-hidden="true">i</span>
+              <span>学习辅助 · 不用于实时考试<br />回答仅依据本课程资料，并标注页码。</span>
+            </div>
+            <div class="stack-content">
+              <div class="single-turn">每次提问独立，不保留上一轮上下文。</div>
+              <div class="field-label">你的问题</div>
+              <div class="question-box">什么是机会成本？</div>
+              <div class="ask-row">
+                <button class="btn btn-primary btn-block">提问</button>
+              </div>
+
+              <div class="card answer-card">
+                <div class="answer-label">回答</div>
+                <p>机会成本是为了得到某种东西而放弃的最大价值。<span class="cite">[1]</span></p>
+                <div class="sources">
+                  <span class="sources-label">引用来源</span>
+                  <span class="source-chip">1 · 第 12 页</span>
+                </div>
+              </div>
+
+              <div class="source-preview">
+                <div class="source-preview-head">来源 1 · lecture_03.pdf · 第 12 页</div>
+                <p>机会成本是选择了某一方案后，所放弃的最优备选方案的价值……</p>
+                <div class="source-preview-footer">点击引用弹出原文片段；资料外问题返回 NOT_FOUND。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="notes">
+        <div class="state-row"><span class="st">初始</span><span class="st">加载</span><span class="st">NOT_FOUND</span><span class="st">错误重试</span><span class="st">引用弹层</span></div>
+        <p>伦理提示固定在页面上方；回答正文 [n] 可点；NOT_FOUND 明确拒答并给「重新提问 / 去上传资料」。</p>
+      </div>
+    </article>
+
+    <!-- 08 -->
+    <article class="screen">
+      <div class="screen-head">
+        <span class="num">08</span>
+        <h2>我的 / 进度</h2>
+        <span class="owner">A</span>
+      </div>
+      <div class="phone">
+        <div class="viewport">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+          <div class="tab-screen">
+            <div class="tab-header">
+              <div>
+                <div class="eyebrow">MY PROGRESS</div>
+                <h1>我的</h1>
+                <p>你的复习节奏，一页看清</p>
+              </div>
+              <div class="lang-switch" aria-label="语言切换">
+                <span class="lang-chip active">中文</span>
+                <span class="lang-chip">EN</span>
+              </div>
+            </div>
+
+            <div class="list">
+              <div class="card profile-card">
+                <div class="avatar" aria-hidden="true">林</div>
+                <div class="profile-main">
+                  <b>小林</b>
+                  <span>lin@example.com</span>
+                </div>
+              </div>
+
+              <div class="stats">
+                <div class="card stat">
+                  <span>计划完成率</span>
+                  <b>62%</b>
+                  <small>已完成 5 / 8 项</small>
+                </div>
+                <div class="card stat">
+                  <span>Quiz 平均正确率</span>
+                  <b>80%</b>
+                  <small>来自已提交的测验</small>
+                </div>
+              </div>
+
+              <div class="section-head">
+                <h3>主题掌握度</h3>
+              </div>
+              <div class="card mastery-card">
+                <div class="mastery-course"><span class="mastery-dot bg-blue"></span>经济学</div>
+                <div class="mastery-row">
+                  <span class="m-name">机会成本</span>
+                  <div class="m-bar" aria-hidden="true"><div style="width:72%"></div></div>
+                  <span class="m-pct">72%</span>
+                  <span class="m-label">巩固中</span>
+                </div>
+                <div class="mastery-row">
+                  <span class="m-name">边际效用</span>
+                  <div class="m-bar" aria-hidden="true"><div style="width:45%"></div></div>
+                  <span class="m-pct">45%</span>
+                  <span class="m-label">待加强</span>
+                </div>
+                <div class="mastery-row">
+                  <span class="m-name">供需定理</span>
+                  <div class="m-bar" aria-hidden="true"><div style="width:88%"></div></div>
+                  <span class="m-pct">88%</span>
+                  <span class="m-label">较熟练</span>
+                </div>
+              </div>
+
+              <div class="card settings-row">
+                <span class="s-label">每日可用学习时长</span>
+                <span class="s-value">3 小时 <span class="s-link">修改</span></span>
+              </div>
+
+              <div class="card settings-row logout-row">
+                <span class="s-label">退出登录</span>
+                <span class="s-link">›</span>
+              </div>
+
+              <div class="card settings-row danger">
+                <span class="s-label">删除账号</span>
+                <span class="s-link" style="color:var(--danger)">›</span>
+              </div>
+            </div>
+
+            <nav class="tabbar" aria-label="底部导航">
+              <div class="tab">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z"/><path d="M4 18a2 2 0 0 1 2-2h14"/></svg>
+                <span>课程</span>
+              </div>
+              <div class="tab">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+                <span>计划</span>
+              </div>
+              <div class="tab active">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                <span>我的</span>
+              </div>
+            </nav>
+          </div>
+        </div>
+      </div>
+      <div class="notes">
+        <div class="state-row"><span class="st">加载</span><span class="st">暂无数据</span><span class="st">错误重试</span><span class="st">保存中</span><span class="st">删号两步确认</span></div>
+        <p>无数据时显示「暂无」而不是 0%；统计失败不阻塞退出/删号工作。每日时长修改后提示是否重排。</p>
+      </div>
+    </article>
+
+  </main>
+
+  <div class="footer">
+    <b>说明：</b>本板仅示意 8 个主状态；加载骨架、空状态、错误重试、弹层、Quiz 判分态、NOT_FOUND、删号二次确认等完整规范见 <b>8屏线框规范.md</b>。视觉 Token 与组件真实实现见 <b>app/src/theme</b> 与 <b>app/src/components</b>；颜色对比度校验见 <b>design-system.html</b>。
+  </div>
+</div>
+</body>
+</html>

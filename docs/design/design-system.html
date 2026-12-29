@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design System · Finals Week Review Planner</title>
+<style>
+  :root {
+    --primary: #1E3A5F;
+    --primary-pressed: #152C48;
+    --primary-soft: #E8EEF7;
+    --on-primary: #FFFFFF;
+    --accent: #0F766E;
+    --accent-soft: #CCFBF1;
+    --focus: #2563EB;
+    --text: #14243B;
+    --text-secondary: #475569;
+    --text-muted: #5E6A7D;
+    --text-placeholder: #6B7789;
+    --background: #F6F8FB;
+    --surface: #FFFFFF;
+    --surface-alt: #F1F5F9;
+    --border: #CBD5E1;
+    --border-strong: #94A3B8;
+    --border-control: #7C8AA0;
+    --divider: #E2E8F0;
+    --success: #166534;
+    --success-soft: #DCFCE7;
+    --warning: #92400E;
+    --warning-strong: #B45309;
+    --warning-soft: #FEF3C7;
+    --danger: #B91C1C;
+    --danger-pressed: #991B1B;
+    --danger-soft: #FEE2E2;
+    --info: #1D4ED8;
+    --info-soft: #DBEAFE;
+    --disabled-bg: #E2E8F0;
+    --disabled-text: #64748B;
+    --skeleton: #E2E8F0;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #E9EEF5;
+    color: var(--text);
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 1480px; margin: 0 auto; padding: 30px 24px 46px; }
+
+  .hero {
+    padding: 30px 34px;
+    border-radius: 24px;
+    color: #fff;
+    background: linear-gradient(135deg, #0B1F3A 0%, #1E3A5F 62%, #285078 100%);
+    box-shadow: 0 18px 46px rgba(11, 31, 58, 0.18);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+  }
+  .hero .eyebrow { font-size: 11px; letter-spacing: 1.5px; font-weight: 800; color: #A9C1DC; }
+  .hero h1 { margin: 8px 0 6px; font-size: 38px; line-height: 1.08; letter-spacing: -1.2px; }
+  .hero p { margin: 0; max-width: 760px; font-size: 14px; line-height: 22px; color: #C9D8E8; }
+  .hero-stats { display: flex; gap: 10px; flex: 0 0 auto; }
+  .hero-stat {
+    padding: 10px 13px;
+    border-radius: 13px;
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.16);
+    min-width: 92px;
+  }
+  .hero-stat b { display: block; font-size: 18px; line-height: 22px; }
+  .hero-stat span { display: block; margin-top: 2px; font-size: 10px; line-height: 14px; color: #C9D8E8; }
+
+  .panel {
+    margin-top: 22px;
+    padding: 22px;
+    border-radius: 20px;
+    background: #fff;
+    border: 1px solid rgba(203, 213, 225, 0.6);
+    box-shadow: 0 5px 20px rgba(11, 31, 58, 0.05);
+  }
+  .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 16px; }
+  .panel-head h2 { margin: 0; font-size: 18px; letter-spacing: -0.3px; }
+  .panel-head span { font-size: 11px; color: var(--text-muted); }
+
+  .swatches { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  .swatch { border: 1px solid var(--divider); border-radius: 14px; overflow: hidden; background: #fff; }
+  .swatch-color { height: 66px; display: flex; align-items: flex-end; padding: 8px; font-size: 10px; font-weight: 800; }
+  .swatch-body { padding: 9px 10px 10px; }
+  .swatch-body b { display: block; font-size: 11px; line-height: 16px; }
+  .swatch-body code { display: block; margin-top: 2px; font-family: "Cascadia Code", Consolas, monospace; font-size: 10px; color: var(--text-secondary); }
+  .swatch-body small { display: block; margin-top: 5px; font-size: 9px; line-height: 13px; color: var(--text-muted); }
+  .ink-light { color: #fff; }
+  .ink-dark { color: #14243B; }
+
+  .token-row { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .subhead { margin: 0 0 10px; font-size: 12px; font-weight: 800; color: var(--text-secondary); letter-spacing: 0.3px; }
+
+  .type-table { display: flex; flex-direction: column; gap: 2px; }
+  .type-row { display: grid; grid-template-columns: 96px 1fr; align-items: baseline; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--divider); }
+  .type-row:last-child { border-bottom: 0; }
+  .type-row .t-key { font-size: 10px; line-height: 14px; color: var(--text-muted); font-family: "Cascadia Code", Consolas, monospace; }
+  .t-display { font-size: 30px; line-height: 38px; font-weight: 700; letter-spacing: -0.6px; }
+  .t-h1 { font-size: 26px; line-height: 32px; font-weight: 700; letter-spacing: -0.4px; }
+  .t-h2 { font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.2px; }
+  .t-h3 { font-size: 18px; line-height: 24px; font-weight: 600; }
+  .t-body { font-size: 16px; line-height: 24px; font-weight: 400; }
+  .t-label { font-size: 14px; line-height: 20px; font-weight: 600; }
+  .t-caption { font-size: 12px; line-height: 16px; font-weight: 400; color: var(--text-muted); }
+
+  .spacing-row { display: flex; flex-direction: column; gap: 7px; }
+  .space-line { display: flex; align-items: center; gap: 10px; }
+  .space-key { width: 54px; font-family: "Cascadia Code", Consolas, monospace; font-size: 10px; color: var(--text-muted); }
+  .space-bar { height: 10px; border-radius: 4px; background: var(--primary); opacity: 0.75; }
+  .space-value { font-size: 10px; color: var(--text-secondary); }
+
+  .radius-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .radius-box { width: 74px; height: 58px; background: var(--surface-alt); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--text-secondary); font-weight: 700; }
+  .shadow-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+  .shadow-box { width: 132px; height: 68px; border-radius: 14px; background: #fff; border: 1px solid var(--divider); display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--text-muted); }
+  .shadow-sm { box-shadow: 0 2px 8px rgba(30, 58, 95, 0.06); }
+  .shadow-md { box-shadow: 0 6px 16px rgba(30, 58, 95, 0.08); }
+
+  .component-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .component-card { border: 1px solid var(--divider); border-radius: 16px; padding: 16px; background: var(--background); }
+  .component-card h3 { margin: 0 0 4px; font-size: 13px; }
+  .component-card > p { margin: 0 0 14px; font-size: 10px; line-height: 15px; color: var(--text-muted); }
+  .demo-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 11px 14px;
+    border: 1px solid transparent; border-radius: 12px;
+    font-family: inherit; font-size: 13px; line-height: 18px; font-weight: 700;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-secondary { background: #fff; border-color: var(--border-control); color: var(--primary); }
+  .btn-ghost { background: transparent; color: var(--primary); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-disabled { background: var(--disabled-bg); color: var(--disabled-text); }
+  .btn-sm { min-height: 38px; padding: 8px 11px; font-size: 12px; border-radius: 10px; }
+  .spinner {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    animation: spin 900ms linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 7px; border-radius: 999px;
+    font-size: 10px; line-height: 14px; font-weight: 800; white-space: nowrap;
+  }
+  .chip-primary { background: var(--primary-soft); color: var(--primary); }
+  .chip-success { background: var(--success-soft); color: var(--success); }
+  .chip-warning { background: var(--warning-soft); color: var(--warning); }
+  .chip-danger { background: var(--danger-soft); color: var(--danger); }
+  .chip-info { background: var(--info-soft); color: var(--info); }
+  .chip-neutral { background: var(--surface-alt); color: var(--text-secondary); }
+
+  .field-label { display: block; margin: 0 0 5px; font-size: 11px; line-height: 16px; font-weight: 800; }
+  .field-label .req { color: var(--danger); }
+  .input {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    min-height: 44px; padding: 0 12px;
+    border: 1px solid var(--border-control); border-radius: 12px;
+    background: #fff; font-size: 13px; line-height: 20px; color: var(--text);
+  }
+  .input.focus { border-color: var(--focus); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14); }
+  .input.error { border-color: var(--danger); box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.08); }
+  .input.placeholder { color: var(--text-placeholder); }
+  .helper { margin-top: 4px; font-size: 10px; line-height: 15px; color: var(--text-muted); }
+  .error-text { margin-top: 4px; font-size: 10px; line-height: 15px; color: var(--danger); font-weight: 700; }
+  .field-stack { display: flex; flex-direction: column; gap: 12px; }
+  .trail { color: var(--primary); font-size: 11px; font-weight: 700; }
+
+  .demo-card { padding: 13px; border-radius: 15px; background: #fff; border: 1px solid var(--divider); box-shadow: 0 2px 8px rgba(30, 58, 95, 0.06); }
+  .demo-card b { display: block; font-size: 13px; line-height: 18px; }
+  .demo-card p { margin: 4px 0 0; font-size: 10px; line-height: 15px; color: var(--text-muted); }
+  .demo-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+
+  .empty-wrap { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 12px 8px 4px; }
+  .empty-glyph { width: 58px; height: 58px; border-radius: 50%; background: var(--primary-soft); display: flex; align-items: center; justify-content: center; }
+  .empty-doc { width: 22px; height: 28px; border: 2px solid var(--primary); border-radius: 5px; padding: 5px 4px; display: flex; flex-direction: column; gap: 4px; }
+  .empty-doc i { display: block; height: 2px; width: 100%; border-radius: 2px; background: var(--primary); }
+  .empty-doc i.short { width: 50%; }
+  .empty-wrap h4 { margin: 12px 0 4px; font-size: 17px; }
+  .empty-wrap p { margin: 0 0 12px; max-width: 280px; font-size: 11px; line-height: 17px; color: var(--text-muted); }
+
+  .banner { display: flex; align-items: flex-start; gap: 9px; padding: 12px; border-radius: 12px; }
+  .banner-icon { width: 22px; height: 22px; border-radius: 11px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 800; flex: 0 0 auto; margin-top: 1px; }
+  .banner-error { background: var(--danger-soft); }
+  .banner-info { background: var(--info-soft); }
+  .banner-main { flex: 1; }
+  .banner-title { font-size: 11px; line-height: 16px; font-weight: 800; margin-bottom: 2px; }
+  .banner-body { font-size: 11px; line-height: 16px; }
+  .banner-btn { margin-top: 8px; }
+  .banner-error .banner-title, .banner-error .banner-icon { color: var(--danger); }
+  .banner-error .banner-icon { background: var(--danger); color: #fff; }
+  .banner-info .banner-title, .banner-info .banner-icon { color: var(--info); }
+  .banner-info .banner-icon { background: var(--info); color: #fff; }
+
+  .skeleton-row { display: flex; flex-direction: column; gap: 9px; }
+  .sk { height: 14px; border-radius: 8px; background: var(--skeleton); animation: pulse 1.4s ease-in-out infinite; }
+  .sk-title { width: 55%; height: 18px; }
+  .sk-short { width: 38%; }
+  .sk-card { height: 72px; border-radius: 15px; }
+  @keyframes pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+  .flashcard { padding: 17px; border-radius: 22px; background: #fff; border: 1px solid var(--border); box-shadow: 0 10px 26px rgba(30, 58, 95, 0.10); min-height: 220px; display: flex; flex-direction: column; justify-content: space-between; }
+  .fc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .fc-kicker { font-size: 10px; line-height: 14px; letter-spacing: 1px; font-weight: 800; color: var(--primary); }
+  .fc-text { margin: 17px 0; font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: -0.2px; }
+  .fc-back { font-size: 13px; line-height: 21px; color: var(--text); margin: 17px 0; }
+  .fc-hint { text-align: center; font-size: 10px; line-height: 14px; color: var(--text-muted); }
+  .fc-source { padding: 3px 7px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 10px; line-height: 14px; font-weight: 800; white-space: nowrap; }
+  .fc-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .a11y-list { margin: 0; padding-left: 18px; color: var(--text-secondary); font-size: 12px; line-height: 21px; }
+  .a11y-list b { color: var(--text); }
+  .footer { margin-top: 22px; padding: 16px 18px; border-radius: 16px; background: #fff; border: 1px solid rgba(203, 213, 225, 0.6); font-size: 11px; line-height: 17px; color: var(--text-muted); }
+  .footer b { color: var(--text); }
+
+  @media (max-width: 1100px) {
+    .swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .token-row, .component-grid { grid-template-columns: 1fr; }
+    .hero { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 700px) {
+    .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fc-pair { grid-template-columns: 1fr; }
+    .page { padding: 18px 12px 30px; }
+    .hero { padding: 24px 22px; }
+    .hero h1 { font-size: 30px; }
+    .hero-stats { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div>
+      <div class="eyebrow">CS385FZ · SPRINT 0 · 0.4</div>
+      <h1>Design System</h1>
+      <p>Finals Week Review Planner 的 Light Theme Token 与基础组件骨架。所有色值已按 WCAG 正文 ≥4.5:1、控件边界 ≥3:1 校验；状态信号同时有文字/图标。中英双语词典、Provider 与 LanguageSwitch 见 <b>app/src/i18n</b> 与 <b>app/src/components/LanguageSwitch.tsx</b>。</p>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><b>8</b><span>screens</span></div>
+      <div class="hero-stat"><b>8</b><span>base components</span></div>
+      <div class="hero-stat"><b>1</b><span>flashcard</span></div>
+    </div>
+  </header>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Color</h2>
+      <span>Token 见 app/src/theme/tokens.ts；深色模式为 P2</span>
+    </div>
+    <div class="swatches">
+      <div class="swatch"><div class="swatch-color ink-light" style="background:#1E3A5F">Primary</div><div class="swatch-body"><b>primary</b><code>#1E3A5F</code><small>白字 11.50:1</small></div></div>
+      <div class="swatch"><div class="swatch-color ink-light" style="background:#152C48">Pressed</div><div class="swatch-body"><b>primaryPressed</b><code>#152C48</code><small>白字 14.13:1</small></div></div>
+      <div class="swatch"><div class="swatch-color ink-dark" style="background:#E8EEF7">Soft</div><div class="swatch-body"><b>primarySoft</b><code>#E8EEF7</code><small>primary 9.86:1</small></div></div>
+      <div class="swatch"><div class="swatch-color ink-light" style="background:#0F766E">Accent</div><div class="swatch-body"><b>accent</b><code>#0F766E</code><small>白字 5.47:1</small></div></div>
+      <div class="swatch"><div class="swatch-color ink-dark" style="background:#CCFBF1">Accent soft</div><div class="swatch-body"><b>accentSoft</b><code>#CCFBF1</code><small>辅助强调</small></div></div>
+      <div class="swatch"><div class="swatch-color ink-light" style="background:#2563EB">Focus</div><div class="swatch-body"><b>focus</b><code>#2563EB</code><small>焦点环</small></div></div>
+
+      <div class="swatch"><div class="swatch-color ink-dark" style="background:#FFFFFF">Surface</div><div class="swatch-body"><b>surface</b><code>#FFFFFF</code><small>卡片/输入框</small></div></div>
+      <div class="swatch"><div class="swatch-color ink-dark" style="background:#F6F8FB">Background</div><div class="swatch-body"><b>background</b><code>#F6F8FB</code><small>页面底</small></div></div>
+      <div class="swatch"><div class="swatch-color ink-dark" style="background:#F1F5F9">Surface alt</div><div class="swatch-body"><b>surfaceAlt</b><code>#F1F5F9</code><small>嵌套块</small></div></div>
+      <div class="swatch"><div class="swatch-color ink-dark" style="background:#14243B">Text</div><div class="swatch-body"><b>text</b><code>#14243B</code><small>白底 15.61:1</small></div></div>
+      <div class="swatch"><div class="swatch-color ink-dark" style="background:#475569">Secondary</div><div class="swatch-body"><b>textSecondary</b><code>#475569</code><small>白底 7.58:1</small></div></div>
+      <div class="swatch"><div class="swatch-color ink-dark" style="background:#5E6A7D">Muted</div><div class="swatch-body"><b>textMuted</b><code>#5E6A7D</code><small>页面底 5.07:1</small></div></div>
+
+      <div class="swatch"><div class="swatch-color ink-light" style="background:#B91C1C">Danger</div><div class="swatch-body"><b>danger</b><code>#B91C1C</code><small>白字 6.47:1</small></div></div>
+      <div class="swatch"><div class="swatch-color ink-dark" style="background:#FEE2E2">Danger soft</div><div class="swatch-body"><b>dangerSoft</b><code>#FEE2E2</code><small>danger 5.30:1</small></div></div>
+      <div class="swatch"><div class="swatch-color ink-light" style="background:#166534">Success</div><div class="swatch-body"><b>success</b><code>#166534</code><small>白字 7.13:1</small></div></div>
+      <div class="swatch"><div class="swatch-color ink-dark" style="background:#DCFCE7">Success soft</div><div class="swatch-body"><b>successSoft</b><code>#DCFCE7</code><small>success 6.49:1</small></div></div>
+      <div class="swatch"><div class="swatch-color ink-dark" style="background:#FEF3C7">Warning soft</div><div class="swatch-body"><b>warningSoft</b><code>#FEF3C7</code><small>warning 6.37:1</small></div></div>
+      <div class="swatch"><div class="swatch-color ink-light" style="background:#1D4ED8">Info</div><div class="swatch-body"><b>info</b><code>#1D4ED8</code><small>白字 6.70:1</small></div></div>
+
+      <div class="swatch"><div class="swatch-color ink-light" style="background:#7C8AA0">Control border</div><div class="swatch-body"><b>borderControl</b><code>#7C8AA0</code><small>白底 3.50:1</small></div></div>
+      <div class="swatch"><div class="swatch-color ink-dark" style="background:#CBD5E1">Border</div><div class="swatch-body"><b>border</b><code>#CBD5E1</code><small>装饰分隔</small></div></div>
+      <div class="swatch"><div class="swatch-color ink-dark" style="background:#E2E8F0">Disabled</div><div class="swatch-body"><b>disabledBg</b><code>#E2E8F0</code><small>禁用背景</small></div></div>
+      <div class="swatch"><div class="swatch-color ink-light" style="background:#334155">Course slate</div><div class="swatch-body"><b>courseColors.slate</b><code>#E2E8F0 / #334155</code><small>对比 8.40:1</small></div></div>
+      <div class="swatch"><div class="swatch-color ink-light" style="background:#1E40AF">Course blue</div><div class="swatch-body"><b>courseColors.blue</b><code>#DBEAFE / #1E40AF</code><small>对比 7.15:1</small></div></div>
+      <div class="swatch"><div class="swatch-color ink-light" style="background:#115E59">Course teal</div><div class="swatch-body"><b>courseColors.teal</b><code>#CCFBF1 / #115E59</code><small>对比 6.73:1</small></div></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Type · Spacing · Shape</h2>
+      <span>4pt 基准；按钮/输入最小高度 44</span>
+    </div>
+    <div class="token-row">
+      <div>
+        <h3 class="subhead">Typography</h3>
+        <div class="type-table">
+          <div class="type-row"><span class="t-key">display 30/38</span><span class="t-display">期末复习规划助手</span></div>
+          <div class="type-row"><span class="t-key">h1 26/32</span><span class="t-h1">今天学什么</span></div>
+          <div class="type-row"><span class="t-key">h2 22/28</span><span class="t-h2">机会成本</span></div>
+          <div class="type-row"><span class="t-key">h3 18/24</span><span class="t-h3">复习大纲</span></div>
+          <div class="type-row"><span class="t-key">body 16/24</span><span class="t-body">先想清楚今天学什么，再开始学。</span></div>
+          <div class="type-row"><span class="t-key">label 14/20</span><span class="t-label">邮箱</span></div>
+          <div class="type-row"><span class="t-key">caption 12/16</span><span class="t-caption">来源 · 第 12 页</span></div>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="subhead">Spacing (spacing[n] = n×4)</h3>
+        <div class="spacing-row">
+          <div class="space-line"><span class="space-key">1 = 4</span><span class="space-bar" style="width:4px"></span><span class="space-value">标签/图标间距</span></div>
+          <div class="space-line"><span class="space-key">2 = 8</span><span class="space-bar" style="width:8px"></span><span class="space-value">按钮之间</span></div>
+          <div class="space-line"><span class="space-key">3 = 12</span><span class="space-bar" style="width:12px"></span><span class="space-value">卡片间距</span></div>
+          <div class="space-line"><span class="space-key">4 = 16</span><span class="space-bar" style="width:16px"></span><span class="space-value">卡片内边距</span></div>
+          <div class="space-line"><span class="space-key">5 = 20</span><span class="space-bar" style="width:20px"></span><span class="space-value">页面边距</span></div>
+          <div class="space-line"><span class="space-key">6 = 24</span><span class="space-bar" style="width:24px"></span><span class="space-value">分区间距</span></div>
+          <div class="space-line"><span class="space-key">8 = 32</span><span class="space-bar" style="width:32px"></span><span class="space-value">空态大留白</span></div>
+        </div>
+
+        <h3 class="subhead" style="margin-top:18px">Radii</h3>
+        <div class="radius-row">
+          <div class="radius-box" style="border-radius:8px">sm 8</div>
+          <div class="radius-box" style="border-radius:12px">md 12</div>
+          <div class="radius-box" style="border-radius:16px">lg 16</div>
+          <div class="radius-box" style="border-radius:24px">xl 24</div>
+        </div>
+
+        <h3 class="subhead" style="margin-top:18px">Shadows</h3>
+        <div class="shadow-row">
+          <div class="shadow-box shadow-sm">shadows.sm</div>
+          <div class="shadow-box shadow-md">shadows.md</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Components</h2>
+      <span>实际实现见 app/src/components/*.tsx</span>
+    </div>
+    <div class="component-grid">
+
+      <div class="component-card">
+        <h3>Button</h3>
+        <p>primary / secondary / ghost / danger / loading / disabled；最小高度 44–52。</p>
+        <div class="demo-row">
+          <span class="btn btn-primary">创建账号</span>
+          <span class="btn btn-secondary">取消</span>
+          <span class="btn btn-ghost">稍后再说</span>
+          <span class="btn btn-danger">删除课程</span>
+          <span class="btn btn-primary"><span class="spinner"></span>提交中…</span>
+          <span class="btn btn-disabled">不可用</span>
+        </div>
+      </div>
+
+      <div class="component-card">
+        <h3>Chip</h3>
+        <p>status 不可点、filter 可点；状态文字始终存在。</p>
+        <div class="demo-row">
+          <span class="chip chip-danger">还有 3 天</span>
+          <span class="chip chip-warning">还有 6 天</span>
+          <span class="chip chip-neutral">3 学分</span>
+          <span class="chip chip-success">已完成</span>
+          <span class="chip chip-primary">来源 · 第 12 页</span>
+          <span class="chip chip-info">学习中</span>
+        </div>
+      </div>
+
+      <div class="component-card">
+        <h3>Input</h3>
+        <p>默认 / 聚焦 / 错误；错误有边框、文字与 live region。</p>
+        <div class="field-stack">
+          <div>
+            <label class="field-label">邮箱 <span class="req">*</span></label>
+            <div class="input">lin@example.com</div>
+          </div>
+          <div>
+            <label class="field-label">密码 <span class="req">*</span></label>
+            <div class="input focus"><span>••••••••</span><span class="trail">显示</span></div>
+            <div class="helper">至少 8 位，建议包含字母和数字</div>
+          </div>
+          <div>
+            <label class="field-label">显示名 <span class="req">*</span></label>
+            <div class="input error placeholder">请输入显示名</div>
+            <div class="error-text">！请输入显示名</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="component-card">
+        <h3>Card</h3>
+        <p>default / outlined / subtle；可点击卡片使用 button 语义。</p>
+        <div class="demo-card">
+          <b>数据结构</b>
+          <p>2027年1月5日 · 周二</p>
+          <div class="demo-chips">
+            <span class="chip chip-danger">还有 3 天</span>
+            <span class="chip chip-neutral">3 学分</span>
+          </div>
+        </div>
+        <div class="demo-card" style="margin-top:10px;background:var(--surface-alt);border-color:transparent;box-shadow:none">
+          <b>subtle 卡片</b>
+          <p>用于嵌套信息块，不使用阴影。</p>
+        </div>
+      </div>
+
+      <div class="component-card">
+        <h3>EmptyState</h3>
+        <p>标题必须说明「为什么为空」，并给下一步 CTA。</p>
+        <div class="empty-wrap">
+          <div class="empty-glyph" aria-hidden="true">
+            <div class="empty-doc"><i></i><i class="short"></i></div>
+          </div>
+          <h4>还没有课程</h4>
+          <p>添加第一门考试，系统会据此安排你的复习节奏。</p>
+          <span class="btn btn-primary btn-sm">新建课程</span>
+        </div>
+      </div>
+
+      <div class="component-card">
+        <h3>ErrorBanner / Info</h3>
+        <p>错误态必须有重试；info 也可用于写操作后的非阻断反馈。</p>
+        <div class="banner banner-error">
+          <span class="banner-icon">!</span>
+          <div class="banner-main">
+            <div class="banner-title">课程加载失败</div>
+            <div class="banner-body">无法连接服务器，请检查网络后重试。</div>
+            <div class="banner-btn"><span class="btn btn-secondary btn-sm">重试</span></div>
+          </div>
+        </div>
+        <div class="banner banner-info" style="margin-top:10px">
+          <span class="banner-icon">i</span>
+          <div class="banner-main">
+            <div class="banner-title">已更新</div>
+            <div class="banner-body">已更新为 4 小时，未完成任务已重新排期。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="component-card">
+        <h3>Skeleton</h3>
+        <p>对读屏隐藏；减少动态效果时停止脉冲。</p>
+        <div class="skeleton-row">
+          <div class="sk sk-title"></div>
+          <div class="sk"></div>
+          <div class="sk sk-short"></div>
+          <div class="sk sk-card"></div>
+          <div class="sk"></div>
+          <div class="sk sk-short"></div>
+        </div>
+      </div>
+
+      <div class="component-card">
+        <h3>LanguageSwitch</h3>
+        <p>中文 / EN；最小 44×44；依赖 I18nProvider；放在屏幕 1 与 8 头部。</p>
+        <div class="demo-row">
+          <span class="chip chip-primary">中文</span>
+          <span class="chip chip-neutral">EN</span>
+        </div>
+        <div class="helper" style="margin-top:8px">切换后所有页面通过 <code>useI18n()</code> 即时更新；未包 Provider 时固定中文。</div>
+      </div>
+
+      <div class="component-card" style="grid-column:1 / -1">
+        <h3>Flashcard</h3>
+        <p>纯展示、Props 驱动；正面问题/概念，背面要点 + 来源页码；C 在屏幕 6 直接接入 review 数据。翻转在 reduceMotion 下直接切换。</p>
+        <div class="fc-pair">
+          <div class="flashcard">
+            <div class="fc-top"><span class="fc-kicker">概念卡</span></div>
+            <div class="fc-text">什么是机会成本？</div>
+            <div class="fc-hint">点击卡片查看要点</div>
+          </div>
+          <div class="flashcard">
+            <div class="fc-top"><span class="fc-kicker">要点</span><span class="fc-source">来源 · 第 12 页</span></div>
+            <div class="fc-back">为了得到某种东西而放弃的最大价值。</div>
+            <div class="fc-hint">点击卡片返回问题</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Accessibility 自查</h2>
+      <span>Sprint 5 · 5.4 做最终真机收口</span>
+    </div>
+    <ul class="a11y-list">
+      <li><b>对比度：</b>正文/标签 ≥4.5:1；控件边界 ≥3:1；已在上方色板标注关键组合。</li>
+      <li><b>触控：</b>所有按钮/可点 chip/输入框 ≥44×44；FAB 56×56。</li>
+      <li><b>不只靠颜色：</b>倒计时写「还有 3 天」；掌握度写「待加强/巩固中/较熟练」；错误有「！」和文字。</li>
+      <li><b>读屏：</b>输入有常显 label；进度条有数值；卡片/选项/弹层有 role、state；空态标题为 header。</li>
+      <li><b>动态字体：</b>文本不写死高度；按钮允许 2 行；卡片高度自适应。</li>
+      <li><b>动效：</b>骨架屏与翻卡尊重「减少动态效果」。</li>
+      <li><b>错误路径：</b>每个错误态有重试；每次提交有 loading + 防重。</li>
+    </ul>
+  </section>
+
+  <div class="footer">
+    <b>Token 源文件：</b>app/src/theme/tokens.ts　·　<b>组件源文件：</b>app/src/components/　·　<b>屏幕规范：</b>docs/design/8屏线框规范.md　·　<b>可视图板：</b>docs/design/exports/wireframes-board.png
+  </div>
+
+</div>
+</body>
+</html>
