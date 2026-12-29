@@ -221,7 +221,6 @@ export function UploadMaterialScreen({
         setJob(next);
 
         if (next.status === 'READY') {
-          setPhase('ready');
           try {
             const [topics, materials] = await Promise.all([
               api.listTopics(courseId),
@@ -231,11 +230,14 @@ export function UploadMaterialScreen({
               const material = materials.find((item) => item.id === next.materialId);
               setReadyInfo({
                 pageCount: material?.pageCount ?? null,
-                topicCount: topics.length,
+                topicCount: topics.filter((topic) => topic.materialId === next.materialId).length,
               });
             }
           } catch {
             // Counts are informative only; ignore refresh errors after READY.
+          } finally {
+            // Changing phase unmounts this poller, so finish reading the counts first.
+            if (!cancelled) setPhase('ready');
           }
           return;
         }
@@ -275,10 +277,22 @@ export function UploadMaterialScreen({
       await handleUpload();
       return;
     }
+    // Hide retry actions immediately but don't poll the previous FAILED job during the POST.
+    setJob(null);
     setPhase('parsing');
     try {
-      await api.retryJob(job.id);
+      const result = await api.retryJob(job.id);
+      setJob({
+        ...job,
+        id: result.jobId,
+        status: result.status,
+        stage: 'queued',
+        progress: 0,
+        error: null,
+        errorCode: null,
+      });
     } catch (error) {
+      setJob(job);
       setPhase('failed');
       setJobError(getErrorMessage(error, t));
     }

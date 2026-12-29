@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { getContentClient } from '../../../src/api/contentClient';
 import { UploadMaterialScreen } from '../../../src/screens/UploadMaterialScreen';
 
@@ -10,19 +10,21 @@ export default function UploadMaterialRoute() {
   const manualParam = Array.isArray(params.manual) ? params.manual[0] : params.manual;
 
   if (!courseId) {
-    return null;
+    return <Redirect href="/(tabs)/courses" />;
   }
 
   return (
     <UploadMaterialScreen
+      key={courseId}
       courseId={courseId}
       client={getContentClient()}
       initialManualTopicOpen={manualParam === '1'}
       onBack={() => {
-        router.back();
+        if (router.canGoBack()) router.back();
+        else router.replace('/(tabs)/courses');
       }}
       onViewOutline={() => {
-        router.replace({ pathname: '/course/[id]', params: { id: courseId } });
+        router.dismissTo({ pathname: '/course/[id]', params: { id: courseId } });
       }}
     />
   );

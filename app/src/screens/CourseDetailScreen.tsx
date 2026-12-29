@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, type DimensionValue } from 'react-native';
 import type {
   CourseDetailData,
@@ -23,6 +23,7 @@ const STATUS_TONES: Record<MaterialStatus, ChipTone> = {
 
 export interface CourseDetailScreenProps {
   courseId: string;
+  focused?: boolean;
   client?: ContentClient;
   onBack?: () => void;
   onOpenUpload?: () => void;
@@ -35,10 +36,11 @@ export interface CourseDetailScreenProps {
 /**
  * Screen 3 — Course details (Sprint 1.6 skeleton + Sprint 2.4 real materials/topics data).
  * Shows the course header, uploaded materials with live job progress, the topic outline,
- * and the fixed "generate study plan" action.
+ * and the optional plan action once the caller enables it.
  */
 export function CourseDetailScreen({
   courseId,
+  focused = true,
   client,
   onBack,
   onOpenUpload,
@@ -59,9 +61,11 @@ export function CourseDetailScreen({
   const [actionError, setActionError] = useState<string | null>(null);
   const [generatingPlan, setGeneratingPlan] = useState(false);
   const [retryingJobId, setRetryingJobId] = useState<string | null>(null);
+  const loadSequence = useRef(0);
 
   const load = useCallback(
     async (options?: { silent?: boolean }) => {
+      const sequence = ++loadSequence.current;
       if (!options?.silent) {
         setLoading(true);
       }
@@ -71,24 +75,28 @@ export function CourseDetailScreen({
           api.listMaterials(courseId),
           api.listTopics(courseId),
         ]);
+        if (sequence !== loadSequence.current) return;
         setCourse(courseData);
         setMaterials(materialList);
         setTopics(topicList);
         setLoadError(null);
       } catch (error) {
-        setLoadError(getErrorMessage(error, t));
+        if (sequence === loadSequence.current) setLoadError(getErrorMessage(error, t));
       } finally {
-        if (!options?.silent) {
-          setLoading(false);
-        }
+        if (sequence === loadSequence.current) setLoading(false);
       }
     },
     [api, courseId, t],
   );
 
   useEffect(() => {
+    if (!focused) return;
     void load();
-  }, [load]);
+    return () => {
+      // A response from before the upload must not replace the refreshed outline.
+      loadSequence.current++;
+    };
+  }, [focused, load]);
 
   const activeJobIdsKey = useMemo(
     () =>
@@ -105,7 +113,7 @@ export function CourseDetailScreen({
 
   // Poll jobs while any material is queued/processing (2.5 s interval, contract screen 3 spec).
   useEffect(() => {
-    if (!activeJobIdsKey) {
+    if (!focused || !activeJobIdsKey) {
       return;
     }
     const ids = activeJobIdsKey.split(',');
@@ -125,8 +133,8 @@ export function CourseDetailScreen({
         setJobs((previous) => ({ ...previous, ...updates }));
 
         if (results.some((job) => job.status === 'READY' || job.status === 'FAILED')) {
+          // Keep polling until the material list also reflects the terminal job state.
           await load({ silent: true });
-          return;
         }
       } catch {
         // Transient network error: keep polling quietly.
@@ -148,7 +156,7 @@ export function CourseDetailScreen({
         clearTimeout(timer);
       }
     };
-  }, [activeJobIdsKey, api, load]);
+  }, [focused, activeJobIdsKey, api, load]);
 
   const handleRetryMaterial = useCallback(
     async (jobId: string) => {
@@ -166,6 +174,7 @@ export function CourseDetailScreen({
     [api, load, t],
   );
 
+  const showPlanAction = Boolean(onGeneratePlan || onOpenPlan);
   const canGenerate = topics.length > 0;
 
   const handleGeneratePlan = async (): Promise<void> => {
@@ -273,6 +282,9 @@ export function CourseDetailScreen({
             retryLabel={t('common.retry')}
             style={styles.banner}
           />
+        ) : null}
+        {!showPlanAction && actionError ? (
+          <ErrorBanner message={actionError} style={styles.banner} />
         ) : null}
 
         {course ? (
@@ -449,21 +461,25 @@ export function CourseDetailScreen({
         ))}
       </ScrollView>
 
-      <View style={styles.footer}>
-        {actionError ? <ErrorBanner message={actionError} style={styles.footerBanner} /> : null}
-        <Button
-          label={generatingPlan ? t('courseDetail.generatingPlan') : t('courseDetail.generatePlan')}
-          onPress={() => {
-            void handleGeneratePlan();
-          }}
-          disabled={!canGenerate}
-          loading={generatingPlan}
-          fullWidth
-        />
-        {!canGenerate ? (
-          <Text style={styles.footerHelper}>{t('courseDetail.generateDisabled')}</Text>
-        ) : null}
-      </View>
+      {showPlanAction ? (
+        <View style={styles.footer}>
+          {actionError ? <ErrorBanner message={actionError} style={styles.footerBanner} /> : null}
+          <Button
+            label={
+              generatingPlan ? t('courseDetail.generatingPlan') : t('courseDetail.generatePlan')
+            }
+            onPress={() => {
+              void handleGeneratePlan();
+            }}
+            disabled={!canGenerate}
+            loading={generatingPlan}
+            fullWidth
+          />
+          {!canGenerate ? (
+            <Text style={styles.footerHelper}>{t('courseDetail.generateDisabled')}</Text>
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 }
