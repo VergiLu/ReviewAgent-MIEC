@@ -6,7 +6,8 @@ import { createApp } from './app';
 import { parseEnv } from './config/env';
 import { resolveUploadsDir } from './config/paths';
 import { prisma } from './lib/prisma';
-import { createRequireAuth } from './middleware/auth';
+import { AuthService } from './services/auth';
+import { logger } from './lib/logger';
 import { JobWorker } from './services/jobWorker';
 
 // The repo-root .env is the single source of truth for all workspace packages;
@@ -27,7 +28,7 @@ function main(): void {
   };
 
   const worker = new JobWorker({ prisma, uploadsDir, getLlm });
-  const authenticate = createRequireAuth(env.JWT_ACCESS_SECRET);
+  const auth = new AuthService(prisma, env);
 
   const app = createApp({
     demoMode: env.DEMO_MODE,
@@ -36,12 +37,14 @@ function main(): void {
       await prisma.$queryRaw`SELECT 1`;
       return true;
     },
-    services: { prisma, worker, uploadsDir, authenticate },
+    services: { prisma, worker, uploadsDir, auth },
   });
 
   // Reset jobs left in PROCESSING by a previous crash/restart and resume PENDING jobs.
   void worker.start().catch((error: unknown) => {
-    console.error('[job-worker] startup recovery failed', error);
+    logger.error('job_worker_recovery_failed', {
+      errorName: error instanceof Error ? error.name : 'Error',
+    });
   });
 
   const server = app.listen(env.PORT, () => {

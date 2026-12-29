@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { PrismaClient } from '@prisma/client';
 import { loadDemoFixtures } from '../../src/ai/fixtures';
 import { createDemoLlmProvider } from '../../src/ai/llm/demo';
 import { createApp, type AppServices } from '../../src/app';
-import { createRequireAuth } from '../../src/middleware/auth';
+import { AuthService } from '../../src/services/auth';
+import { testSecrets } from '../support/secrets';
 import { JobWorker } from '../../src/services/jobWorker';
 
 jest.setTimeout(60_000);
@@ -15,7 +15,6 @@ jest.setTimeout(60_000);
 const runDbTests = process.env.RUN_INTEGRATION_TESTS === '1' && Boolean(process.env.DATABASE_URL);
 const describeDb = runDbTests ? describe : describe.skip;
 
-const SECRET = 'integration-secret-0123456789abcdef0123456789abcdef';
 const FIXTURES = loadDemoFixtures();
 const PDF_PATH = path.resolve(__dirname, '../../../seed/demo-course-1.pdf');
 
@@ -73,26 +72,24 @@ describeDb('materials, jobs and topics flow (integration)', () => {
     uploadsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'reviewagent-it-'));
 
     const unique = `${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`;
-    const userA = await prisma.user.create({
-      data: {
-        email: `it-a-${unique}@reviewagent.test`,
-        passwordHash: 'not-used-in-integration-test',
-        displayName: 'IT User A',
-      },
-    });
-    const userB = await prisma.user.create({
-      data: {
-        email: `it-b-${unique}@reviewagent.test`,
-        passwordHash: 'not-used-in-integration-test',
-        displayName: 'IT User B',
-      },
-    });
-    userAId = userA.id;
-    userBId = userB.id;
+    const auth = new AuthService(prisma, testSecrets());
+    const [accountA, accountB] = await Promise.all(
+      ['a', 'b'].map((key) =>
+        auth.register({
+          email: `it-${key}-${unique}@reviewagent.test`,
+          displayName: `IT User ${key}`,
+          password: 'ContentTest42',
+        }),
+      ),
+    );
+    userAId = accountA.user.id;
+    userBId = accountB.user.id;
+    tokenA = accountA.accessToken;
+    tokenB = accountB.accessToken;
 
     const course = await prisma.course.create({
       data: {
-        userId: userA.id,
+        userId: userAId,
         name: 'Database Systems',
         examDate: new Date('2027-01-15T00:00:00.000Z'),
         credits: 3,
@@ -112,7 +109,7 @@ describeDb('materials, jobs and topics flow (integration)', () => {
       prisma,
       worker,
       uploadsDir,
-      authenticate: createRequireAuth(SECRET),
+      auth,
       fixtures: FIXTURES,
     };
 
@@ -121,9 +118,6 @@ describeDb('materials, jobs and topics flow (integration)', () => {
       checkDatabase: async () => true,
       services,
     });
-
-    tokenA = jwt.sign({ sub: userA.id }, SECRET, { expiresIn: '1h' });
-    tokenB = jwt.sign({ sub: userB.id }, SECRET, { expiresIn: '1h' });
   });
 
   afterAll(async () => {

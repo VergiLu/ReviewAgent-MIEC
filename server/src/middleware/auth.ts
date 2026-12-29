@@ -1,68 +1,36 @@
-import type { NextFunction, Request, RequestHandler, Response } from 'express';
-import jwt from 'jsonwebtoken';
-import { HttpError } from '../lib/http';
+import type { Request, RequestHandler } from 'express';
+import { asyncHandler, HttpError } from '../lib/http';
+import { assertCourseAccess } from '../services/access';
+import type { AuthService, Session } from '../services/auth';
+import type { PrismaClient } from '@prisma/client';
+import { idSchema } from '@review-agent/shared';
 
-export interface AuthContext {
-  userId: string;
+interface AuthenticatedRequest extends Request {
+  auth?: Session;
 }
 
-export interface AuthenticatedRequest extends Request {
-  auth?: AuthContext;
+/** One guard for accounts, courses, materials, topics and extraction jobs. */
+export function createRequireAuth(auth: Pick<AuthService, 'authenticate'>): RequestHandler {
+  return asyncHandler(async (req: AuthenticatedRequest, _res, next) => {
+    const bearer = /^Bearer +([^\s]+)$/i.exec(req.headers.authorization ?? '');
+    if (!bearer?.[1]) throw new HttpError(401, 'UNAUTHORIZED', 'Authentication required');
+    req.auth = await auth.authenticate(bearer[1]);
+    next();
+  });
 }
 
-/**
- * Bearer access-token guard shared by C-owned routes (materials / jobs / topics).
- * Verifies the HS256 JWT with `JWT_ACCESS_SECRET` and stores `{ userId }` on `req.auth`,
- * matching the Sprint 0.1 auth contract (member B's auth module signs the same payload).
- * Member B can replace this with the full auth middleware without touching route handlers.
- */
-export function createRequireAuth(secret: string): RequestHandler {
-  return (req: Request, _res: Response, next: NextFunction): void => {
-    const header = req.headers.authorization;
-    if (!header || !header.startsWith('Bearer ')) {
-      next(new HttpError(401, 'UNAUTHORIZED', 'Authentication required'));
-      return;
-    }
-
-    const token = header.slice('Bearer '.length).trim();
-    if (!token) {
-      next(new HttpError(401, 'UNAUTHORIZED', 'Authentication required'));
-      return;
-    }
-
-    try {
-      const payload = jwt.verify(token, secret);
-      const userId =
-        typeof payload === 'string'
-          ? undefined
-          : typeof payload.sub === 'string'
-            ? payload.sub
-            : typeof (payload as { userId?: unknown }).userId === 'string'
-              ? (payload as { userId: string }).userId
-              : undefined;
-
-      if (!userId) {
-        next(new HttpError(401, 'UNAUTHORIZED', 'Invalid access token'));
-        return;
-      }
-
-      (req as AuthenticatedRequest).auth = { userId };
-      next();
-    } catch {
-      next(new HttpError(401, 'UNAUTHORIZED', 'Invalid or expired access token'));
-    }
-  };
-}
-
-/** Test helper / future middleware bridge to attach the authenticated user. */
-export function setAuthContext(req: Request, userId: string): void {
-  (req as AuthenticatedRequest).auth = { userId };
+export function getSession(req: AuthenticatedRequest): Session {
+  if (!req.auth) throw new HttpError(401, 'UNAUTHORIZED', 'Authentication required');
+  return req.auth;
 }
 
 export function getAuthUserId(req: Request): string {
-  const auth = (req as AuthenticatedRequest).auth;
-  if (!auth?.userId) {
-    throw new HttpError(401, 'UNAUTHORIZED', 'Authentication required');
-  }
-  return auth.userId;
+  return getSession(req).userId;
+}
+
+export function requireOwner(prisma: PrismaClient): RequestHandler {
+  return asyncHandler(async (req, _res, next) => {
+    await assertCourseAccess(prisma, idSchema.parse(req.params.id), getAuthUserId(req));
+    next();
+  });
 }

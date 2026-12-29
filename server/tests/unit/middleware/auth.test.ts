@@ -1,50 +1,57 @@
 import express from 'express';
 import jwt from 'jsonwebtoken';
 import request from 'supertest';
-import {
-  asyncHandler,
-  errorHandler,
-  requestIdMiddleware,
-  sendSuccess,
-} from '../../../src/lib/http';
+import { PrismaClient } from '@prisma/client';
+import { errorHandler, requestIdMiddleware, sendSuccess } from '../../../src/lib/http';
 import { createRequireAuth, getAuthUserId } from '../../../src/middleware/auth';
+import { AuthService } from '../../../src/services/auth';
+import { testSecrets } from '../../support/secrets';
 
-const SECRET = 'test-access-secret-0123456789abcdef0123456789abcdef';
+const keys = testSecrets();
+const prisma = new PrismaClient();
+const active = jest.spyOn(prisma.refreshToken, 'findFirst');
+const app = express();
+app.use(requestIdMiddleware);
+app.get('/me-test', createRequireAuth(new AuthService(prisma, keys)), (req, res) => {
+  sendSuccess(res, { userId: getAuthUserId(req) });
+});
+app.use(errorHandler);
 
-function buildApp() {
-  const app = express();
-  app.use(requestIdMiddleware);
-  app.get(
-    '/me-test',
-    createRequireAuth(SECRET),
-    asyncHandler(async (req, res) => {
-      sendSuccess(res, { userId: getAuthUserId(req) });
-    }),
-  );
-  app.use(errorHandler);
-  return app;
-}
+const sign = (options: jwt.SignOptions = {}) =>
+  jwt.sign({ sub: 'usr_123', jti: 'session' }, keys.JWT_ACCESS_SECRET, {
+    issuer: 'review-agent',
+    audience: 'access',
+    expiresIn: '15m',
+    ...options,
+  });
+
+afterAll(async () => {
+  active.mockRestore();
+  await prisma.$disconnect();
+});
 
 describe('createRequireAuth', () => {
-  it('accepts a valid HS256 bearer token and exposes the user id', async () => {
-    const token = jwt.sign({ sub: 'usr_123' }, SECRET, { expiresIn: '15m' });
-
-    const response = await request(buildApp())
+  it('accepts a live access token and exposes its user id', async () => {
+    active.mockResolvedValueOnce({ id: 'session' } as Awaited<
+      ReturnType<typeof prisma.refreshToken.findFirst>
+    >);
+    const response = await request(app)
       .get('/me-test')
-      .set('Authorization', `Bearer ${token}`)
+      .set('Authorization', `Bearer ${sign()}`)
       .expect(200);
-
     expect(response.body.data).toEqual({ userId: 'usr_123' });
   });
 
-  it('returns the 401 envelope when the token is missing or invalid', async () => {
-    const missing = await request(buildApp()).get('/me-test').expect(401);
-    expect(missing.body.error).toMatchObject({ code: 'UNAUTHORIZED' });
-
-    const invalid = await request(buildApp())
-      .get('/me-test')
-      .set('Authorization', 'Bearer not-a-token')
-      .expect(401);
-    expect(invalid.body.error).toMatchObject({ code: 'UNAUTHORIZED' });
+  it.each([
+    '',
+    'Basic abc',
+    'Bearer not-a-token',
+    'Bearer ' + sign({ expiresIn: -1 }),
+    'Bearer ' + sign({ audience: 'refresh' }),
+    'Bearer ' + sign({ algorithm: 'HS384' }),
+  ])('rejects invalid credentials before reading sessions (%#)', async (header) => {
+    const response = await request(app).get('/me-test').set('Authorization', header).expect(401);
+    expect(response.body.error.code).toBe('UNAUTHORIZED');
+    expect(active).not.toHaveBeenCalled();
   });
 });

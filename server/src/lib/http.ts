@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
+import { logger } from './logger';
 import { z } from 'zod';
 import type { ApiError, ApiErrorCode, ApiMeta, ApiResponse } from '@review-agent/shared';
 
@@ -105,6 +106,11 @@ export function errorHandler(
     return;
   }
 
+  if ((err as { type?: string } | null)?.type === 'entity.too.large') {
+    sendFailure(res, 413, { code: 'FILE_TOO_LARGE', message: 'Request body too large' });
+    return;
+  }
+
   const multerLike = err as { name?: string; code?: string } | null;
   if (multerLike?.name === 'MulterError') {
     if (multerLike.code === 'LIMIT_FILE_SIZE') {
@@ -128,7 +134,9 @@ export function errorHandler(
     return;
   }
 
-  // Never leak stack traces, material text, or secrets to clients; log server-side only.
-  console.error('[internal-error]', err instanceof Error ? (err.stack ?? err.message) : err);
+  logger.error('unhandled_error', {
+    requestId: res.locals.requestId,
+    errorName: err instanceof Error ? err.name : 'UnknownError',
+  });
   sendFailure(res, 500, { code: 'INTERNAL_ERROR', message: 'Internal server error' });
 }
