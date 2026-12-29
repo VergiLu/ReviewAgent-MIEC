@@ -1,5 +1,6 @@
 import React, { forwardRef, useState } from 'react';
 import {
+  Platform,
   StyleSheet,
   Text,
   TextInput,
@@ -72,7 +73,8 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
         <Text style={styles.label}>{label}</Text>
         {required ? (
           <Text style={styles.required} accessibilityLabel={t('common.required')}>
-            {' '}*
+            {' '}
+            *
           </Text>
         ) : null}
       </View>
@@ -94,7 +96,12 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
           multiline={multiline}
           onFocus={handleFocus}
           onBlur={handleBlur}
-          style={[styles.input, multiline && styles.multiline, inputStyle]}
+          style={[
+            styles.input,
+            Platform.OS === 'web' && ({ outlineStyle: 'none' } as TextStyle),
+            multiline && styles.multiline,
+            inputStyle,
+          ]}
           placeholderTextColor={colors.textPlaceholder}
           selectionColor={colors.primary}
           accessibilityLabel={
@@ -110,11 +117,7 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
       </View>
 
       {error ? (
-        <Text
-          style={styles.errorText}
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-        >
+        <Text style={styles.errorText} accessibilityRole="alert" accessibilityLiveRegion="polite">
           {`！${error}`}
         </Text>
       ) : helperText ? (

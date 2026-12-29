@@ -1,68 +1,97 @@
-import { Link } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Button, Card, LanguageSwitch } from '@/components';
+import { ActionSheet } from '@/components/ActionSheet';
+import { useLogout, useSession } from '@/hooks';
+import { useI18n } from '@/i18n';
+import { useUi } from '@/store/ui';
+import { colors, layout } from '@/theme';
 
 export default function MeScreen() {
+  const { user } = useSession();
+  const { t } = useI18n();
+  const logout = useLogout();
+  const { setSignedOutOffline } = useUi();
+  const [confirm, setConfirm] = useState(false);
+  if (!user) return null;
+  const signOut = async () => {
+    try {
+      await logout.mutateAsync();
+    } catch {
+      setSignedOutOffline(true);
+    }
+  };
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.title}>我的 / 进度</Text>
-        <Text style={styles.description}>
-          个人进度与设置屏幕壳（屏幕
-          8）：用于查看计划完成率、测验掌握度统计、每日可用学习时长设置以及账号登出与注销管理。
-        </Text>
-
-        <Link href="/(auth)/login" asChild>
-          <Pressable
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.button, pressed ? styles.buttonPressed : null]}
+    <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
+      <ScrollView contentContainerStyle={styles.page}>
+        <View style={styles.top}>
+          <Text style={styles.title} accessibilityRole="header">
+            {t('tabs.me')}
+          </Text>
+          <LanguageSwitch />
+        </View>
+        <Card style={styles.profile}>
+          <View style={styles.avatar}>
+            <Text style={styles.initial}>{Array.from(user.displayName)[0]?.toUpperCase()}</Text>
+          </View>
+          <View style={{ flex: 1, gap: 5 }}>
+            <Text style={styles.name}>{user.displayName}</Text>
+            <Text style={styles.body}>{user.email}</Text>
+          </View>
+        </Card>
+        <Card style={styles.row}>
+          <Text style={styles.body}>{t('me.dailyHours')}</Text>
+          <Text style={styles.value}>{t('me.dailyHoursValue', { hours: user.dailyHours })}</Text>
+        </Card>
+        <Button label={t('me.logout')} variant="secondary" onPress={() => setConfirm(true)} />
+        {confirm && (
+          <ActionSheet
+            title={t('me.logoutConfirmTitle')}
+            onClose={() => setConfirm(false)}
+            busy={logout.isPending}
           >
-            <Text style={styles.buttonText}>前往登录入口</Text>
-          </Pressable>
-        </Link>
-      </View>
-    </View>
+            <Text style={styles.body}>{t('me.logoutConfirmBody')}</Text>
+            <Button
+              label={t('me.logoutConfirmCta')}
+              loading={logout.isPending}
+              onPress={() => void signOut()}
+            />
+          </ActionSheet>
+        )}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
-
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 20,
-    backgroundColor: '#F8FAFC',
+  screen: { flex: 1, backgroundColor: colors.background },
+  page: {
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
+    padding: layout.screenPadding,
+    paddingTop: 32,
+    gap: 18,
   },
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 20,
-    gap: 12,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+  top: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
   },
-  title: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#0F172A',
+  title: { fontSize: 32, fontWeight: '700', color: colors.text },
+  profile: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  avatar: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  description: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#475569',
-  },
-  button: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#F1F5F9',
-    borderRadius: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-  },
-  buttonText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#0F172A',
-  },
-  buttonPressed: {
-    opacity: 0.8,
-  },
+  initial: { color: colors.primary, fontSize: 22, fontWeight: '700' },
+  name: { fontSize: 19, fontWeight: '700', color: colors.text },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
+  value: { color: colors.primary, fontSize: 15, fontWeight: '700' },
+  body: { fontSize: 15, lineHeight: 23, color: colors.textSecondary, flexShrink: 1 },
 });
