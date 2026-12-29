@@ -1,21 +1,6 @@
 import React from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
-import {
-  chipTones,
-  colors,
-  layout,
-  radii,
-  spacing,
-  typography,
-  type ChipTone,
-} from '../theme';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { chipTones, colors, layout, radii, spacing, typography, type ChipTone } from '../theme';
 
 export type ChipVariant = 'status' | 'filter';
 
@@ -53,11 +38,7 @@ export function Chip({
   testID,
 }: ChipProps) {
   const isFilter = variant === 'filter';
-  const palette = isFilter
-    ? selected
-      ? chipTones.primary
-      : chipTones.neutral
-    : chipTones[tone];
+  const palette = isFilter ? (selected ? chipTones.primary : chipTones.neutral) : chipTones[tone];
 
   const content = (
     <>

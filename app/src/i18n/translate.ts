@@ -10,11 +10,7 @@ export type TFunction = (key: TranslationKey, params?: TranslateParams) => strin
 
 const dictionaries = { zh, en } as const;
 
-export function translate(
-  locale: Locale,
-  key: TranslationKey,
-  params?: TranslateParams,
-): string {
+export function translate(locale: Locale, key: TranslationKey, params?: TranslateParams): string {
   const dictionary = dictionaries[locale] ?? dictionaries.zh;
   const template = dictionary[key] ?? zh[key];
 

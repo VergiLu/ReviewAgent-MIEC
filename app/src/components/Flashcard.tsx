@@ -154,10 +154,7 @@ export function Flashcard({
           <>
             <View style={styles.topRow}>
               <Text style={styles.kicker}>{t('flashcard.backKicker')}</Text>
-              <Chip
-                label={t('flashcard.source', { page: sourcePage })}
-                tone="primary"
-              />
+              <Chip label={t('flashcard.source', { page: sourcePage })} tone="primary" />
             </View>
             <Text style={styles.backText}>{back}</Text>
             <Text style={styles.hint}>{t('flashcard.hintBack')}</Text>

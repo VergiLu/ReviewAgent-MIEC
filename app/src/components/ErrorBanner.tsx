@@ -74,20 +74,13 @@ export function ErrorBanner({
       </View>
 
       <View style={styles.content}>
-        <Text style={[styles.title, { color: palette.foreground }]}>
-          {title ?? defaultTitle}
-        </Text>
+        <Text style={[styles.title, { color: palette.foreground }]}>{title ?? defaultTitle}</Text>
         <Text accessibilityRole="alert" style={styles.message}>
           {message}
         </Text>
         {onRetry ? (
           <View style={styles.retry}>
-            <Button
-              label={resolvedRetryLabel}
-              onPress={onRetry}
-              variant="secondary"
-              size="sm"
-            />
+            <Button label={resolvedRetryLabel} onPress={onRetry} variant="secondary" size="sm" />
           </View>
         ) : null}
       </View>

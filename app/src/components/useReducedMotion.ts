@@ -19,10 +19,7 @@ export function useReducedMotion(): boolean {
         // 读取失败按正常动画处理。
       });
 
-    const subscription = AccessibilityInfo.addEventListener(
-      'reduceMotionChanged',
-      setReduceMotion,
-    );
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
 
     return () => {
       active = false;

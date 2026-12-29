@@ -56,9 +56,7 @@ export function EmptyState({
 
       {actionLabel || secondaryActionLabel ? (
         <View style={styles.actions}>
-          {actionLabel ? (
-            <Button label={actionLabel} onPress={onAction} fullWidth />
-          ) : null}
+          {actionLabel ? <Button label={actionLabel} onPress={onAction} fullWidth /> : null}
           {secondaryActionLabel ? (
             <View style={actionLabel ? styles.secondaryButton : undefined}>
               <Button
