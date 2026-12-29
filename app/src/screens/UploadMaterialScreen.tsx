@@ -222,10 +222,7 @@ export function UploadMaterialScreen({
 
         if (next.status === 'READY') {
           try {
-            const [topics, materials] = await Promise.all([
-              api.listTopics(courseId),
-              api.listMaterials(courseId),
-            ]);
+            const { topics, materials } = await api.getCourse(courseId);
             if (!cancelled) {
               const material = materials.find((item) => item.id === next.materialId);
               setReadyInfo({

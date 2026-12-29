@@ -3,7 +3,6 @@ import { ScrollView, StyleSheet, Text, View, type DimensionValue } from 'react-n
 import type {
   CourseDetailData,
   JobStatusData,
-  MaterialItem,
   MaterialStatus,
   TopicItem,
 } from '../../../shared/contracts';
@@ -53,7 +52,7 @@ export function CourseDetailScreen({
   const api = client ?? getContentClient();
 
   const [course, setCourse] = useState<CourseDetailData | null>(null);
-  const [materials, setMaterials] = useState<MaterialItem[]>([]);
+  const materials = course?.materials ?? [];
   const [topics, setTopics] = useState<TopicItem[]>([]);
   const [jobs, setJobs] = useState<Record<string, JobStatusData>>({});
   const [loading, setLoading] = useState(true);
@@ -70,14 +69,14 @@ export function CourseDetailScreen({
         setLoading(true);
       }
       try {
-        const [courseData, materialList, topicList] = await Promise.all([
-          api.getCourse(courseId),
-          api.listMaterials(courseId),
-          api.listTopics(courseId),
-        ]);
+        const courseData = await api.getCourse(courseId);
+        if (sequence !== loadSequence.current) return;
+        // Only the topics endpoint supplies demo placeholders before the first upload.
+        const topicList = courseData.topics.length
+          ? courseData.topics
+          : await api.listTopics(courseId);
         if (sequence !== loadSequence.current) return;
         setCourse(courseData);
-        setMaterials(materialList);
         setTopics(topicList);
         setLoadError(null);
       } catch (error) {

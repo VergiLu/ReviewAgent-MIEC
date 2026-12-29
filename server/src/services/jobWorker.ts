@@ -358,22 +358,22 @@ export class JobWorker {
           })),
         });
       }
-    });
-
-    await this.prisma.job.update({
-      where: { id: job.id },
-      data: {
-        status: 'READY',
-        progress: 100,
-        stage: 'done',
-        finishedAt: new Date(),
-        error: null,
-        errorCode: null,
-      },
-    });
-    await this.prisma.material.update({
-      where: { id: material.id },
-      data: { status: 'READY' },
+      // Once a poll sees READY, the outline and its material must both be readable.
+      await tx.material.update({
+        where: { id: material.id },
+        data: { status: 'READY' },
+      });
+      await tx.job.update({
+        where: { id: job.id },
+        data: {
+          status: 'READY',
+          progress: 100,
+          stage: 'done',
+          finishedAt: new Date(),
+          error: null,
+          errorCode: null,
+        },
+      });
     });
   }
 
