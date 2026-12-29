@@ -1,30 +1,7 @@
 import type { ExtractedPage, PdfExtractionContract } from '@review-agent/shared';
-import type {
-  PdfJsLoadingTask,
-  PdfJsTextContent,
-  PdfJsTextItem,
-} from 'pdfjs-dist/legacy/build/pdf.mjs';
+import type { PdfJsTextContent, PdfJsTextItem } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
-interface PdfJsModule {
-  getDocument(source: Record<string, unknown>): PdfJsLoadingTask;
-}
-
-let cachedPdfJs: PdfJsModule | undefined;
-
-/**
- * Loads the ESM-only pdfjs-dist legacy build with a native dynamic import that
- * TypeScript cannot rewrite to require() when targeting CommonJS.
- * Under Jest, `NODE_OPTIONS=--experimental-vm-modules` enables this native import.
- */
-async function loadPdfJs(): Promise<PdfJsModule> {
-  if (!cachedPdfJs) {
-    const nativeImport = new Function('specifier', 'return import(specifier)') as (
-      specifier: string,
-    ) => Promise<PdfJsModule>;
-    cachedPdfJs = await nativeImport('pdfjs-dist/legacy/build/pdf.mjs');
-  }
-  return cachedPdfJs;
-}
+import loadPdfJs from './pdfLoader.cjs';
 
 /** Collapses pdfjs text items into normalized plain text while keeping paragraph breaks. */
 function cleanPageText(items: PdfJsTextItem[]): string {
