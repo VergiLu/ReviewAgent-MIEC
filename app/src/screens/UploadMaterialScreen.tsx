@@ -439,6 +439,13 @@ export function UploadMaterialScreen({
               </Card>
             </Pressable>
             {fileError ? <Text style={styles.fieldError}>{fileError}</Text> : null}
+            <Button
+              label={t('upload.manualTopics')}
+              variant="ghost"
+              fullWidth
+              disabled={phase === 'uploading'}
+              onPress={() => setManualOpen(true)}
+            />
           </>
         ) : null}
 
