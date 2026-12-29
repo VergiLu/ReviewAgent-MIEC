@@ -5,7 +5,7 @@ import type {
   LlmProviderContract,
 } from '@reviewagent/shared';
 import { RAG_DEFAULTS } from '@reviewagent/shared';
-import { DemoFixtureMissingError } from '../errors';
+import { DemoFixtureMissingError, LlmSchemaValidationError } from '../errors';
 import {
   detectFixtureCourseFromMessages,
   detectFixtureTopicFromMessages,
@@ -155,7 +155,13 @@ export function createDemoLlmProvider(config: DemoLlmProviderConfig): LlmProvide
   ): Promise<{ data: T; model: string; cached?: boolean }> {
     const completion = await complete(messages, { ...options, responseFormat: 'json_object' });
     const parsed = parseJsonContent(completion.content);
-    return { data: validate(parsed), model: completion.model, cached: true };
+    try {
+      return { data: validate(parsed), model: completion.model, cached: true };
+    } catch (error) {
+      throw new LlmSchemaValidationError('DEMO_MODE fixture output failed schema validation', {
+        cause: error,
+      });
+    }
   }
 
   return {

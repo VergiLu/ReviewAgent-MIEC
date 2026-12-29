@@ -50,6 +50,8 @@ export const envSchema = z.object({
 
   RAG_SIMILARITY_THRESHOLD: z.coerce.number().min(0).max(1).default(0.35),
   DEMO_FIXTURES_PATH: optionalString,
+  /** Local directory for uploaded PDFs (default: `<server>/uploads`). */
+  UPLOAD_DIR: optionalString,
 });
 
 export type Env = z.infer<typeof envSchema>;

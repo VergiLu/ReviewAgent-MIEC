@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import type { NextFunction, Request, Response } from 'express';
+import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import { z } from 'zod';
 import type { ApiError, ApiErrorCode, ApiMeta, ApiResponse } from '@reviewagent/shared';
 
@@ -43,6 +43,15 @@ export function demoModeMiddleware(demoMode: boolean) {
   return (_req: Request, res: Response, next: NextFunction): void => {
     res.locals.demoMode = demoMode;
     next();
+  };
+}
+
+/** Express 4 does not forward rejected promises to the error handler; this wrapper does. */
+export function asyncHandler(
+  handler: (req: Request, res: Response, next: NextFunction) => Promise<unknown> | unknown,
+): RequestHandler {
+  return (req, res, next) => {
+    Promise.resolve(handler(req, res, next)).catch(next);
   };
 }
 
@@ -93,6 +102,29 @@ export function errorHandler(
       message: 'Request validation failed',
       details: err.flatten(),
     });
+    return;
+  }
+
+  const multerLike = err as { name?: string; code?: string } | null;
+  if (multerLike?.name === 'MulterError') {
+    if (multerLike.code === 'LIMIT_FILE_SIZE') {
+      sendFailure(res, 413, {
+        code: 'FILE_TOO_LARGE',
+        message: 'PDF file must be 20 MB or smaller',
+      });
+      return;
+    }
+    sendFailure(res, 400, {
+      code: 'VALIDATION_ERROR',
+      message: 'Invalid multipart upload',
+      details: { multerCode: multerLike.code },
+    });
+    return;
+  }
+
+  const bodyParserLike = err as { type?: string } | null;
+  if (bodyParserLike?.type === 'entity.parse.failed') {
+    sendFailure(res, 400, { code: 'VALIDATION_ERROR', message: 'Request body must be valid JSON' });
     return;
   }
 
